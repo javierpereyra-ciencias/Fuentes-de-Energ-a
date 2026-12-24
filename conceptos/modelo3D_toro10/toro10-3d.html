@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TORO-10 · Tokamak didáctico en 3D</title>
+<meta name="description" content="TORO-10: modelo 3D interactivo de un tokamak de escritorio. Piezas, fuerza de Lorentz, campos magnéticos, órbitas y confinamiento.">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#06090C; --panel:#0B1116; --line:rgba(255,255,255,.14); --accent:#60A5FA; --text:#E6EEF2; --muted:#A3B3BD; --v:#5BF2FF; --b:#FFB347; --f:#FF6FAE; --ok:#6EE7A8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .app { display: grid; grid-template-columns: 330px 1fr; grid-template-rows: auto 1fr; height: 100%; }
+  .tabs { grid-column: 1 / -1; display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: 0 0 auto; min-height: 38px; padding: 6px 14px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #06101d; }
+  .panel { overflow-y: auto; padding: 14px 16px 18px; border-right: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+  .panel h1 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+  .panel p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .panel p b, .nota b { color: var(--text); }
+  .vista[hidden] { display: none; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl label { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; }
+  .ctrl output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 24px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+  .seg { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 14px; padding: 0; border: 0; }
+  .seg legend { padding: 0 0 6px; font-size: 12.5px; font-weight: 600; }
+  .seg button, .btn { min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,255,255,.04); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .seg button { flex: 1 1 auto; }
+  .seg button:hover, .btn:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: rgba(96,165,250,.2); border-color: var(--accent); }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 0 0 14px; font-size: 12.5px; }
+  dt { color: var(--muted); } dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .nota { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .piezas { margin: 0 0 14px; padding: 0; list-style: none; }
+  .piezas li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .piezas input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+  .piezas button { flex: 1; display: flex; justify-content: space-between; gap: 8px; min-height: 36px; padding: 5px 2px; border: 0; background: none; font-size: 12.5px; text-align: left; cursor: pointer; align-items: center; }
+  .piezas button:hover, .piezas button[aria-pressed="true"] { color: var(--accent); }
+  .tipo { font-size: 11px; color: var(--muted); }
+  .tipo.fic { color: #FFB347; font-weight: 700; } .tipo.sim { color: #C9A2FF; }
+  .ficha { min-height: 5.9em; }
+  .escena { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #14202c, #06090C 72%); }
+  .escena canvas { display: block; position: absolute; inset: 0; touch-action: none; }
+  .sello { position: absolute; z-index: 4; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 6px 10px; border-radius: 6px; background: rgba(6,9,12,.82); font-size: 11.5px; line-height: 1.4; color: var(--muted); pointer-events: none; }
+  .sello b { letter-spacing: .06em; color: var(--ok); } .sello.ilus b { color: #C9A2FF; }
+  .barra { position: absolute; z-index: 5; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; white-space: nowrap; }
+  .barra .btn { background: rgba(6,9,12,.86); }
+  .barra .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .eti { position: absolute; z-index: 3; left: 0; top: 0; pointer-events: none; font-weight: 700; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 8px #000; }
+  .eti.vec { font-size: 21px; font-style: italic; font-family: Georgia, serif; }
+  .eti.pieza { font-size: 11px; font-weight: 600; padding: 3px 6px; border-radius: 4px; background: rgba(6,9,12,.82); text-shadow: none; }
+  .aviso { position: absolute; z-index: 10; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; text-align: center; background: #06090C; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .aviso[hidden] { display: none; }
+  .aviso strong { color: var(--text); font-size: 16px; }
+  .panel p .iv { color: var(--v); } .panel p .ib { color: var(--b); } .panel p .if { color: var(--f); }
+  .panel p .n1 { color: #6EE7A8; } .panel p .n2 { color: #FFB347; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 54%) minmax(0, 1fr); }
+    .escena { grid-row: 2; } .panel { grid-row: 3; border-right: 0; border-top: 1px solid var(--line); }
+    .tabs button { padding: 6px 11px; min-height: 42px; }
+    .sello { font-size: 11px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="app">
+  <div class="tabs" role="tablist" aria-label="Vistas del TORO-10">
+    <button role="tab" id="t-modelo" data-vista="modelo" aria-controls="p-modelo" aria-selected="true">Modelo</button>
+    <button role="tab" id="t-lorentz" data-vista="lorentz" aria-controls="p-lorentz" aria-selected="false" tabindex="-1">Fuerza de Lorentz</button>
+    <button role="tab" id="t-campos" data-vista="campos" aria-controls="p-campos" aria-selected="false" tabindex="-1">Campos</button>
+    <button role="tab" id="t-orbitas" data-vista="orbitas" aria-controls="p-orbitas" aria-selected="false" tabindex="-1">Órbitas</button>
+    <button role="tab" id="t-confina" data-vista="confina" aria-controls="p-confina" aria-selected="false" tabindex="-1">Confinamiento</button>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="vista" id="p-modelo" role="tabpanel" aria-labelledby="t-modelo">
+      <h1>TORO-10, un tokamak de escritorio</h1>
+      <p class="ficha" id="ficha" aria-live="polite"></p>
+      <div class="ctrl"><label for="explota">Separar piezas <output id="o-explota">0 %</output></label><input type="range" id="explota" min="0" max="100" value="0"></div>
+      <div class="ctrl"><label for="corte">Corte <output id="o-corte">sin corte</output></label><input type="range" id="corte" min="0" max="100" value="0"></div>
+      <div class="ctrl"><label for="transp">Transparencia <output id="o-transp">0 %</output></label><input type="range" id="transp" min="0" max="90" value="0"></div>
+      <ul class="piezas" id="piezas"></ul>
+      <p class="nota">El <b>TORO-10 no produce fusión</b>: el plasma son luces LED y funciona con 5 V. Las bobinas copian la forma y la ubicación de las de un tokamak real.</p>
+    </div>
+
+    <div class="vista" id="p-lorentz" role="tabpanel" aria-labelledby="t-lorentz" hidden>
+      <h1>Una carga en un campo magnético</h1>
+      <p>La fuerza <b class="if">F</b> = q <b class="iv">v</b> × <b class="ib">B</b> es siempre perpendicular a la velocidad: curva el camino, pero no cambia la rapidez.</p>
+      <fieldset class="seg" id="l-flechas"><legend>Flechas</legend>
+        <button data-v="auto" aria-pressed="true">Automático</button><button data-v="v" aria-pressed="false">v</button><button data-v="B" aria-pressed="false">B</button><button data-v="F" aria-pressed="false">F</button><button data-v="todas" aria-pressed="false">Las tres</button></fieldset>
+      <div class="ctrl"><label for="l-q">Carga <output id="o-l-q"></output></label><input type="range" id="l-q" min="-2" max="2" step="1" value="1"></div>
+      <div class="ctrl"><label for="l-m">Masa <output id="o-l-m"></output></label><input type="range" id="l-m" min="1" max="4" step="1" value="1"></div>
+      <div class="ctrl"><label for="l-v">Velocidad <output id="o-l-v"></output></label><input type="range" id="l-v" min="0.2" max="3" step="0.1" value="1"></div>
+      <div class="ctrl"><label for="l-b">Campo <output id="o-l-b"></output></label><input type="range" id="l-b" min="0.5" max="3" step="0.1" value="1"></div>
+      <div class="ctrl"><label for="l-a">Ángulo entre v y B <output id="o-l-a"></output></label><input type="range" id="l-a" min="0" max="180" step="5" value="80"></div>
+      <dl><dt>Fuerza</dt><dd id="d-f"></dd><dt>Radio de giro</dt><dd id="d-r"></dd><dt>Tiempo por vuelta</dt><dd id="d-t"></dd><dt>Avance por vuelta</dt><dd id="d-p"></dd><dt>Lado de cada cuadro del piso</dt><dd id="d-e"></dd></dl>
+      <p class="nota">Las flechas <b>no están a escala entre sí</b>: velocidad, campo y fuerza son magnitudes distintas. En automático, la primera vuelta muestra v, la segunda B y la tercera F.</p>
+    </div>
+
+    <div class="vista" id="p-campos" role="tabpanel" aria-labelledby="t-campos" hidden>
+      <h1>Dos campos que se suman</h1>
+      <p id="c-texto"></p>
+      <fieldset class="seg" id="c-modo"><legend>Campo que se muestra</legend>
+        <button data-v="toroidal" aria-pressed="false">Toroidal</button><button data-v="poloidal" aria-pressed="false">Poloidal</button><button data-v="ambos" aria-pressed="true">Suma</button></fieldset>
+      <div class="ctrl"><label for="c-r">Distancia al eje de la línea <output id="o-c-r"></output></label><input type="range" id="c-r" min="66" max="82" step="1" value="74"></div>
+      <dl><dt>Campo toroidal en ese punto</dt><dd id="d-bt"></dd><dt>Campo poloidal en ese punto</dt><dd id="d-bp"></dd><dt>Vueltas largas por cada corta</dt><dd id="d-q"></dd></dl>
+      <p class="nota">Valores relativos al campo en el centro del anillo (100 %). Es un equilibrio ideal: no incluye la ondulación que producen bobinas separadas.</p>
+    </div>
+
+    <div class="vista" id="p-orbitas" role="tabpanel" aria-labelledby="t-orbitas" hidden>
+      <h1>El camino de una partícula</h1>
+      <p>La carga gira alrededor de la línea de campo mientras avanza por ella. Del lado de adentro del anillo, donde el campo es más intenso, algunas <b>rebotan</b>.</p>
+      <fieldset class="seg" id="o-part"><legend>Partícula</legend>
+        <button data-v="1,1" aria-pressed="true">Protón</button><button data-v="1,2" aria-pressed="false">Deuterón</button><button data-v="1,3" aria-pressed="false">Tritón</button><button data-v="2,4" aria-pressed="false">Alfa</button></fieldset>
+      <div class="ctrl"><label for="o-v">Velocidad <output id="o-o-v"></output></label><input type="range" id="o-v" min="1" max="6" step="0.5" value="3"></div>
+      <div class="ctrl"><label for="o-b">Campo en el centro <output id="o-o-b"></output></label><input type="range" id="o-b" min="1" max="5" step="0.5" value="2"></div>
+      <div class="ctrl"><label for="o-a">Ángulo inicial entre v y B <output id="o-o-a"></output></label><input type="range" id="o-a" min="0" max="90" step="5" value="40"></div>
+      <dl><dt>Tipo de órbita</dt><dd id="d-tipo"></dd><dt>Tiempo real transcurrido</dt><dd id="d-ot"></dd><dt>Cambio de la rapidez</dt><dd id="d-err"></dd></dl>
+      <button class="btn" id="o-rein">Volver a lanzar</button>
+      <p class="nota" style="margin-top:14px">Son los números de un campo de varios teslas en un anillo de este tamaño, que el TORO-10 de escritorio no genera. Por eso los radios de giro se ven <b>mucho más grandes, respecto del anillo, que en un tokamak real</b>.</p>
+    </div>
+
+    <div class="vista" id="p-confina" role="tabpanel" aria-labelledby="t-confina" hidden>
+      <h1>¿Cuántas partículas quedan?</h1>
+      <p id="k-texto"></p>
+      <fieldset class="seg" id="k-modo"><legend>Campo encendido</legend>
+        <button data-v="nada" aria-pressed="false">Ninguno</button><button data-v="toroidal" aria-pressed="true">Sólo toroidal</button><button data-v="ambos" aria-pressed="false">Ambos</button></fieldset>
+      <dl><dt>Siguen adentro</dt><dd id="d-n"></dd><dt>Tiempo real transcurrido</dt><dd id="d-kt"></dd></dl>
+      <button class="btn" id="k-rein">Repetir</button>
+      <p class="nota" style="margin-top:14px"><b class="n1">Verdes</b>: carga positiva. <b class="n2">Naranjas</b>: carga negativa con la misma masa, para comparar el sentido de la deriva. El cálculo no incluye choques, turbulencia ni el campo eléctrico que crean las propias partículas.</p>
+    </div>
+  </div>
+
+  <div class="escena" id="escena">
+    <div class="sello" id="sello"></div>
+    <div class="barra">
+      <button class="btn" id="pausa" aria-pressed="false">Pausa</button>
+      <button class="btn" id="lenta" aria-pressed="false">Cámara lenta</button>
+      <button class="btn" id="etis" aria-pressed="false">Nombres</button>
+      <button class="btn" id="centro">Centrar</button>
+    </div>
+    <div class="aviso" id="aviso" role="status"><strong id="aviso-t">Cargando el TORO-10…</strong><span id="aviso-x">Son unos 3,4 MB.</span></div>
+  </div>
+</div>
+
+<script src="toro10-fisica.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+function fallar(t, x) { $('aviso').hidden = false; $('aviso-t').textContent = t; $('aviso-x').textContent = x; }
+
+let THREE, OrbitControls, GLTFLoader, Line2, LineMaterial, LineGeometry;
+try {
+  THREE = await import('three');
+  [{ OrbitControls }, { GLTFLoader }, { Line2 }, { LineMaterial }, { LineGeometry }] = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/lines/Line2.js'), import('three/addons/lines/LineMaterial.js'), import('three/addons/lines/LineGeometry.js')]);
+} catch (e) {
+  fallar('No se pudo cargar el visor 3D', 'Hace falta conexión a internet para traer la biblioteca Three.js. Revisá la conexión y volvé a cargar.');
+  throw e;
+}
+const F = window.TORO10;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const num = (x, d = 1) => x.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- escena ---------- */
+const caja = $('escena');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { fallar('Este navegador no puede mostrar 3D', 'Activá la aceleración gráfica (WebGL) o probá con otro navegador.'); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+const lienzo = renderer.domElement;
+lienzo.tabIndex = 0;
+lienzo.setAttribute('role', 'img');
+lienzo.setAttribute('aria-label', 'Escena 3D del TORO-10. Flechas para rotar, más y menos para acercar o alejar, espacio para pausar.');
+caja.prepend(lienzo);
+
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(36, 1, 0.01, 20);
+const mando = new OrbitControls(camara, lienzo);
+mando.enableDamping = !quieto; mando.dampingFactor = 0.08;
+mando.minDistance = 0.12; mando.maxDistance = 2;
+escena.add(new THREE.HemisphereLight(0xdcecff, 0x2a3038, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 2.6); sol.position.set(0.5, 1, 0.8); escena.add(sol);
+const relleno = new THREE.DirectionalLight(0x8ab8ff, 1.1); relleno.position.set(-1, 0.3, -0.5); escena.add(relleno);
+
+/* ---------- modelo ---------- */
+async function cargarGLB() {
+  const cargador = new GLTFLoader();
+  if (location.protocol !== 'file:') return cargador.loadAsync('toro10.glb');
+  // Con doble clic el navegador no deja leer el .glb: se usa la copia en texto.
+  await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'toro10-sin-conexion.js'; s.onload = ok; s.onerror = mal; document.head.append(s); });
+  const bin = atob(window.TORO10_GLB), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  delete window.TORO10_GLB;
+  return cargador.parseAsync(u8.buffer, '');
+}
+let modelo;
+try { modelo = (await cargarGLB()).scene; }
+catch (e) { fallar('No se pudo cargar el modelo', 'El archivo del TORO-10 no respondió. Volvé a cargar la página.'); throw e; }
+escena.add(modelo);
+
+const GRUPOS = {
+  grupo_bobinas_D: ['Bobinas en D', 'real', 'Diez bobinas en forma de D rodean la cámara. En un tokamak real crean el campo toroidal, el que recorre el anillo a lo largo.', [95, 0, 140]],
+  grupo_solenoide: ['Solenoide central', 'real', 'La columna del medio. En un tokamak real funciona como el primario de un transformador: induce una corriente en el plasma, y esa corriente crea el campo poloidal.', [0, 0, 170]],
+  grupo_poloidales: ['Anillos poloidales', 'real', 'Aros horizontales. En un tokamak real dan forma al plasma y lo mantienen centrado en la cámara.', [0, 70, 197]],
+  grupo_camara: ['Cámara de vacío', 'real', 'Recipiente con forma de anillo. En un tokamak real está casi vacío: el plasma es cientos de miles de veces menos denso que el aire.', [-62, 62, 150]],
+  grupo_plasma: ['Plasma', 'simulado', 'Acá es luz de LED dentro de un anillo translúcido. En un tokamak real sería hidrógeno a más de 100 millones de grados.', [0, -74, 135]],
+  grupo_ficcion: ['Convertidor y cartucho', 'ficticio', 'Piezas de ciencia ficción, sin equivalente en un tokamak real. Buena pregunta para la clase: ¿qué principio de la física violaría un cartucho que diera energía sin gastarse?', [0, 0, 232]],
+  grupo_electronica: ['Electrónica', 'real', 'Un cajón con la placa ESP32, la de potencia y la de distribución. Trabaja con 5 V y controla las luces.', [0, 100, 33]],
+  grupo_cabezal: ['Cabezal', 'soporte', 'Sujeta la parte superior de las bobinas y del solenoide.', [0, -34, 200]],
+  grupo_marcos: ['Marcos y patas', 'soporte', 'Sostienen la cámara a la altura correcta.', [-60, 0, 70]],
+  grupo_base: ['Base', 'soporte', 'Apoya todo el conjunto y aloja la electrónica.', [-90, -90, 40]],
+  grupo_tornillos: ['Tornillos', 'soporte', 'Uniones desmontables entre las piezas.', [105, 0, 60]]
+};
+const raiz = modelo.getObjectByName('TORO10');
+const plano = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1);
+const piezas = [];
+for (const nombre of Object.keys(GRUPOS)) {
+  const g = modelo.getObjectByName(nombre);
+  for (const hijo of g.children) {
+    hijo.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      const m = o.material, luz = /^(plasma|funda)/.test(hijo.name), led = /^(aro_led|tira)/.test(hijo.name);
+      if (luz) { m.emissive = new THREE.Color(0x8a4fd0); m.emissiveIntensity = /plasma/.test(hijo.name) ? 0.45 : 0.12; m.depthWrite = false; }
+      if (led) { m.emissive = new THREE.Color(0xff9a2e); m.emissiveIntensity = 0.4; }
+      if (m.transparent) m.depthWrite = false;
+      m.clippingPlanes = [plano];
+      piezas.push({ malla: o, m, grupo: nombre, op: m.opacity, em: m.emissiveIntensity, emC: m.emissive.clone(), tr: m.transparent, dw: m.depthWrite });
+    });
+    hijo.userData.p0 = hijo.position.clone();
+    hijo.userData.sep = separacion(nombre, hijo);
+  }
+}
+function separacion(grupo, o) {
+  const n = o.name, p = o.position, radial = (d) => { const v = new THREE.Vector3(1, 0, 0).applyQuaternion(o.quaternion); v.z = 0; return v.normalize().multiplyScalar(d); };
+  const arriba = (d) => new THREE.Vector3(0, 0, d);
+  if (grupo === 'grupo_bobinas_D') return radial(75);
+  if (grupo === 'grupo_solenoide') return arriba(95);
+  if (grupo === 'grupo_poloidales') return arriba(175);
+  if (grupo === 'grupo_cabezal') return arriba(215);
+  if (grupo === 'grupo_camara') return arriba(n === 'camara_superior' ? 55 : -28);
+  if (grupo === 'grupo_ficcion') return arriba(n === 'cartucho' ? 270 : -45);
+  if (grupo === 'grupo_electronica') return new THREE.Vector3(0, 95, -85);
+  if (grupo === 'grupo_base') return arriba(-85);
+  if (grupo === 'grupo_marcos') return arriba(-28);
+  if (grupo === 'grupo_tornillos') {
+    if (/cabezal/.test(n)) return arriba(235);
+    if (/brida/.test(n)) return arriba(205);
+    if (/soporte/.test(n)) { const l = Math.hypot(p.x, p.y) || 1; return new THREE.Vector3(p.x / l * 95, p.y / l * 95, 0); }
+    if (/disipador|cubierta/.test(n)) return arriba(-100);
+    return arriba(-28);
+  }
+  return new THREE.Vector3();
+}
+
+/* Sistema de la pieza (mm, Z arriba) con origen en el plano medio del plasma */
+const toro = new THREE.Group();
+toro.matrixAutoUpdate = false;
+toro.matrix.copy(raiz.matrix).multiply(new THREE.Matrix4().makeTranslation(0, 0, 135));
+escena.add(toro);
+
+/* ---------- etiquetas ---------- */
+const etiquetas = [];
+function etiqueta(texto, clase, color) {
+  const d = document.createElement('div'); d.className = 'eti ' + clase; d.textContent = texto; if (color) d.style.color = color;
+  d.hidden = true; caja.append(d);
+  const e = { d, p: new THREE.Vector3(), ver: false }; etiquetas.push(e); return e;
+}
+const tmp = new THREE.Vector3();
+let ancho = 1, alto = 1;
+function ubicarEtiquetas() {
+  for (const e of etiquetas) {
+    let ver = e.ver;
+    if (ver) {
+      tmp.copy(e.p).project(camara); ver = tmp.z < 1;
+      const x = Math.max(4, Math.min(ancho - e.d.offsetWidth - 4, (tmp.x + 1) / 2 * ancho + 6)), y = Math.max(4, Math.min(alto - 60, (1 - tmp.y) / 2 * alto - 24));
+      e.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
+    if (e.d.hidden === ver) e.d.hidden = !ver;
+  }
+}
+
+/* ---------- utilidades de control ---------- */
+function segmento(id, alCambiar) {
+  const s = $(id), bs = [...s.querySelectorAll('button')];
+  bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((o) => o.setAttribute('aria-pressed', o === b)); alCambiar(b.dataset.v); }));
+}
+const trazos = [];
+function trazo(color, grosor, n, padre) {
+  const g = new LineGeometry(); g.setPositions(new Float32Array(n * 3));
+  const m = new LineMaterial({ color, linewidth: grosor, transparent: true, opacity: 0.95 });
+  const l = new Line2(g, m); l.frustumCulled = false; padre.add(l); trazos.push(m);
+  l.userData.n = n;
+  l.userData.poner = (pts) => {              // pts: [x,y,z, x,y,z, ...]
+    const a = g.attributes.instanceStart.data, c = Math.min(n, pts.length / 3), ini = pts.length - c * 3;
+    for (let i = 0; i < c - 1; i++) for (let k = 0; k < 6; k++) a.array[i * 6 + k] = pts[ini + i * 3 + k];
+    a.needsUpdate = true; g.instanceCount = Math.max(0, c - 1);
+  };
+  l.userData.poner([]);
+  return l;
+}
+
+/* ---------- 1. Modelo ---------- */
+const FICHA0 = 'Girá el modelo con el dedo o el mouse. Tocá el nombre de una pieza para resaltarla y saber qué representa.';
+let elegida = null;
+const nombres = {};
+function resaltar(id) {
+  elegida = elegida === id ? null : id;
+  $('ficha').textContent = elegida ? GRUPOS[elegida][2] : FICHA0;
+  document.querySelectorAll('#piezas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === elegida));
+  aspecto();
+}
+for (const [id, [nombre, tipo]] of Object.entries(GRUPOS)) {
+  const li = document.createElement('li');
+  const c = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true });
+  c.setAttribute('aria-label', 'Mostrar ' + nombre); c.dataset.g = id;
+  c.addEventListener('change', aspecto);
+  const b = document.createElement('button'); b.dataset.g = id; b.setAttribute('aria-pressed', 'false');
+  const t = document.createElement('span'); t.className = 'tipo ' + (tipo === 'ficticio' ? 'fic' : tipo === 'simulado' ? 'sim' : '');
+  t.textContent = { real: 'principio real', simulado: 'simulado con luz', ficticio: 'FICTICIO', soporte: 'soporte' }[tipo];
+  if (id === 'grupo_electronica') t.textContent = 'real, 5 V';
+  b.append(nombre, t); b.addEventListener('click', () => resaltar(id));
+  li.append(c, b); $('piezas').append(li);
+  nombres[id] = etiqueta(nombre + (tipo === 'ficticio' ? ' · FICTICIO' : tipo === 'simulado' ? ' · simulado' : ''), 'pieza', tipo === 'ficticio' ? '#FFB347' : '');
+}
+$('ficha').textContent = FICHA0;
+
+const FANTASMA = { grupo_bobinas_D: 0.13, grupo_solenoide: 0.22, grupo_camara: 0.1 };
+let vista = 'modelo';
+function aspecto() {
+  const mod = vista === 'modelo', t = mod ? 1 - $('transp').value / 100 : 1, e = mod ? $('explota').value / 100 : 0;
+  modelo.visible = vista !== 'lorentz';
+  const visibles = {}; document.querySelectorAll('#piezas input').forEach((c) => { visibles[c.dataset.g] = c.checked; });
+  for (const p of piezas) {
+    const esLuz = p.grupo === 'grupo_plasma', otra = mod && elegida && elegida !== p.grupo;
+    let op = p.op;
+    if (mod) { p.malla.visible = visibles[p.grupo]; if (!esLuz) op *= t; if (otra) op *= 0.18; }
+    else { const f = FANTASMA[p.grupo]; p.malla.visible = f !== undefined; op = f || 0; }
+    p.m.opacity = op;
+    const tr = p.tr || op < 0.999;
+    if (p.m.transparent !== tr) { p.m.transparent = tr; p.m.needsUpdate = true; }
+    p.m.depthWrite = tr ? false : p.dw;
+    p.m.side = plano.constant < 0.999 ? THREE.DoubleSide : (p.tr ? THREE.DoubleSide : THREE.FrontSide);
+    p.m.emissive.copy(p.emC); p.m.emissiveIntensity = p.em;
+  }
+  const c = mod ? +$('corte').value : 0;
+  plano.constant = c ? 0.115 - c / 100 * 0.23 + (e * 0.09) * (1 - 2 * c / 100) : 1;
+  for (const id of Object.keys(GRUPOS)) for (const h of modelo.getObjectByName(id).children) h.position.copy(h.userData.p0).addScaledVector(h.userData.sep, e);
+  $('o-explota').textContent = Math.round(e * 100) + ' %'; $('o-transp').textContent = $('transp').value + ' %';
+  $('o-corte').textContent = +$('corte').value ? $('corte').value + ' %' : 'sin corte';
+  raiz.updateMatrixWorld(true);
+  for (const [id, d] of Object.entries(GRUPOS)) {
+    const g = nombres[id], h = modelo.getObjectByName(id).children, ref = id === 'grupo_ficcion' ? h.find((o) => o.name === 'cartucho') : h[0];
+    g.p.set(...d[3]).addScaledVector(ref.userData.sep, e).applyMatrix4(raiz.matrixWorld);
+    g.ver = mod && conNombres && visibles[id] && plano.distanceToPoint(g.p) > 0 && (!elegida || elegida === id) && id !== 'grupo_tornillos';
+  }
+}
+let conNombres = false;
+$('explota').addEventListener('input', () => { aspecto(); encuadrar(false); });
+['corte', 'transp'].forEach((i) => $(i).addEventListener('input', aspecto));
+
+/* ---------- 2. Lorentz ---------- */
+const lz = new THREE.Group(); lz.matrixAutoUpdate = false; escena.add(lz);
+lz.matrix.makeRotationX(-Math.PI / 2).scale(new THREE.Vector3(0.06, 0.06, 0.06)); // Z arriba; 1 unidad = 1 cuadro
+const COL = { v: 0x5bf2ff, B: 0xffb347, F: 0xff6fae };
+const rejilla = new THREE.GridHelper(8, 8, 0x3f5a70, 0x243542); rejilla.rotation.x = Math.PI / 2; lz.add(rejilla);
+const lineasB = new THREE.Group(); lz.add(lineasB);
+for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+  const x = i * 2.4, y = j * 2.4, g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0), new THREE.Vector3(x, y, 5)]);
+  lineasB.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: COL.B, transparent: true, opacity: 0.28 })));
+  const k = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 10), new THREE.MeshBasicMaterial({ color: COL.B, transparent: true, opacity: 0.45 })); k.rotation.x = Math.PI / 2; k.position.set(x, y, 2.6); lineasB.add(k);
+}
+const carga = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); lz.add(carga);
+const huellaL = trazo(0xdbe7ee, 2.5, 700, lz);
+function flecha(color) {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.5 });
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 14), m), p = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.4, 18), m);
+  g.add(c, p); g.userData.largo = (l) => { c.scale.y = l - 0.4; c.position.y = (l - 0.4) / 2; p.position.y = l - 0.2; }; return g;
+}
+const EJE = new THREE.Vector3(0, 1, 0), aux = new THREE.Vector3();
+const vec = {}; for (const k of ['v', 'B', 'F']) { vec[k] = { g: flecha(COL[k]), e: etiqueta(k, 'vec', '#' + COL[k].toString(16)) }; lz.add(vec[k].g); }
+const L = { t: 0, modo: 'auto', h: null, escala: 0, puntos: [], fase: 0 };
+function prepararL() {
+  const q = +$('l-q').value, m = +$('l-m').value, v = +$('l-v').value * 1e6, B = +$('l-b').value, a = $('l-a').value * Math.PI / 180;
+  L.q = q; L.h = F.helice(q * F.E, m * F.U, v, B, a); L.B = B; L.v = v;
+  $('o-l-q').textContent = q === 0 ? 'sin carga' : (q > 0 ? '+' : '−') + Math.abs(q) + ' e'; $('o-l-m').textContent = m + ' u';
+  $('o-l-v').textContent = num(v / 1e6) + '·10⁶ m/s'; $('o-l-b').textContent = num(B) + ' T'; $('o-l-a').textContent = $('l-a').value + '°';
+  const h = L.h, gira = h.w !== 0 && h.perp > 0;
+  $('d-f').textContent = h.fuerza ? num(h.fuerza * 1e13, 2) + '·10⁻¹³ N' : '0';
+  $('d-r').textContent = gira ? num(h.radio * 1000) + ' mm' : 'no gira';
+  $('d-t').textContent = gira ? num(h.periodo * 1e9, 0) + ' ns' : '—';
+  $('d-p').textContent = gira ? num(Math.abs(h.avance) * 1000) + ' mm' : '—';
+  // Escala 1-2-5: sólo cambia cuando el dibujo deja de entrar o queda muy chico
+  const mm = h.w ? Math.max(h.radio * 1000 / 1.7, Math.abs(h.avance) * 1000 / 2.4) : v * 6e-8 * 1000 / 4;
+  if (!L.escala || mm > L.escala || mm < L.escala * 0.3) {
+    const d = Math.pow(10, Math.floor(Math.log10(mm))); L.escala = [1, 2, 5, 10].map((k) => k * d).find((k) => k >= mm);
+  }
+  $('d-e').textContent = num(L.escala, L.escala < 1 ? 1 : 0) + ' mm';
+  carga.material.color.set(q > 0 ? 0xff7a6b : q < 0 ? 0x6ba8ff : 0xb8c4cc);
+  // Cada vuelta dura entre 3 y 12 s en pantalla, proporcional al período real
+  L.seg = h.w ? Math.max(3, Math.min(12, 4 * h.periodo / 65.6e-9)) : 4;
+  L.real = h.w ? h.periodo : 6.56e-8;
+  L.puntos = []; L.t = 0; pasoL(0);
+}
+function pasoL(dt) {
+  const h = L.h; L.t += dt / L.seg;                          // t en vueltas
+  const s = F.enHelice(h, L.t * L.real), k = 1000 / L.escala, ALTO = 5;
+  let z = s.x[2] * k; const subida = z; z = ((z % ALTO) + ALTO) % ALTO;
+  let x = s.x[0] * k, y = s.x[1] * k;
+  if (!h.w) { x = ((x + 3.5) % 7) - 3.5; if (h.perp === 0) x = 0; }
+  const ult = L.puntos.length;
+  if (ult && (Math.abs(L.puntos[ult - 1] - z) > 2.5 || Math.abs(L.puntos[ult - 3] - x) > 5)) L.puntos = [];
+  L.puntos.push(x, y, z); if (L.puntos.length > 2100) L.puntos.splice(0, 3);
+  huellaL.userData.poner(L.puntos);
+  carga.position.set(x, y, z);
+  const dirs = { v: s.v, B: [0, 0, 1], F: F.fuerza(Math.sign(L.q), s.v, [0, 0, 1]) }, turno = ['v', 'B', 'F'][Math.floor(L.t) % 3];
+  for (const c of ['v', 'B', 'F']) {
+    const n = F.norma(dirs[c]), ver = n > (c === 'F' ? L.v * 1e-9 : 0) && (L.modo === 'todas' || L.modo === c || (L.modo === 'auto' && (quieto && pausado || turno === c)));
+    vec[c].g.visible = ver; vec[c].e.ver = ver && vista === 'lorentz'; if (!ver) continue;
+    const largo = 1.5; aux.set(...dirs[c]).multiplyScalar(1 / n);
+    vec[c].g.position.copy(carga.position); vec[c].g.quaternion.setFromUnitVectors(EJE, aux); vec[c].g.userData.largo(largo);
+    vec[c].e.p.copy(carga.position).addScaledVector(aux, largo + 0.05).applyMatrix4(lz.matrix);
+  }
+  selloL();
+}
+let selloTexto = '';
+function selloL() {
+  const h = L.h; let x = 'solución exacta para un campo uniforme.';
+  if (!L.q) x += ' Sin carga no hay fuerza: sigue en línea recta.';
+  else if (!h.perp) x += ' v es paralela a B: la fuerza es cero.';
+  ponerSello('CALCULADO', x);
+}
+['l-q', 'l-m', 'l-v', 'l-b', 'l-a'].forEach((i) => $(i).addEventListener('input', prepararL));
+segmento('l-flechas', (m) => { L.modo = m; if (m === 'auto') L.t = Math.floor(L.t / 3) * 3 + (L.t % 1); pasoL(0); });
+
+/* ---------- 3. Campos ---------- */
+const cg = new THREE.Group(); toro.add(cg);
+const TEXTO_C = {
+  toroidal: 'El campo toroidal recorre el anillo a lo largo. Lo crean las bobinas en D y es más intenso del lado de adentro.',
+  poloidal: 'El campo poloidal da la vuelta corta, alrededor del tubo. Lo crea sobre todo la corriente que circula por el plasma.',
+  ambos: 'Sumados forman líneas en hélice que se enroscan sobre el anillo. Esa torsión es el secreto del tokamak.'
+};
+const COL_C = { toroidal: 0xffb347, poloidal: 0x5bf2ff, ambos: 0xa974ff };
+let modoC = 'ambos', lineaC = [], viajeros = [], recorrido = 0;
+function rotarZ(p, a) { const c = Math.cos(a), s = Math.sin(a); return new THREE.Vector3(p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]); }
+function armarCampos() {
+  const r = +$('c-r').value; cg.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); cg.clear(); viajeros = [];
+  $('c-texto').textContent = TEXTO_C[modoC]; $('o-c-r').textContent = r + ' mm';
+  $('d-bt').textContent = num(F.R0 / r * 100, 0) + ' %'; $('d-bp').textContent = num(F.norma(F.campo(r, 0, 0, 1, 'poloidal')) * 100, 0) + ' %'; $('d-q').textContent = num(F.vueltas(r), 1);
+  const curvas = [];
+  if (modoC === 'toroidal') {
+    const pts = F.linea(r, 'poloidal', 1, 600);              // puntos de la superficie magnética
+    for (let i = 0; i < 12; i++) { const p = pts[Math.floor(i * (pts.length - 1) / 12)]; curvas.push(F.linea(Math.hypot(p[0], p[1]), 'toroidal', 3, 400).map((a) => new THREE.Vector3(a[0], a[1], p[2]))); }
+  } else if (modoC === 'poloidal') {
+    const pts = F.linea(r, 'poloidal', 1.5, 600);
+    for (let i = 0; i < 20; i++) curvas.push(pts.map((p) => rotarZ(p, i * Math.PI / 10)));
+  } else {
+    const pts = F.linea(r, 'ambos', 2, 480);                 // un poco más de dos vueltas largas
+    for (let i = 0; i < 3; i++) curvas.push(pts.map((p) => rotarZ(p, i * 2 * Math.PI / 3)));
+  }
+  const cerrada = modoC !== 'ambos';
+  const mat = new THREE.MeshStandardMaterial({ color: COL_C[modoC], emissive: COL_C[modoC], emissiveIntensity: 0.25, roughness: 0.7, toneMapped: false });
+  const punta = new THREE.MeshBasicMaterial({ color: 0xffffff }), cono = new THREE.ConeGeometry(1.7, 5, 12);
+  for (const c of curvas) {
+    const curva = new THREE.CatmullRomCurve3(c.filter((_, i) => i % 2 === 0 || i === c.length - 1));
+    cg.add(new THREE.Mesh(new THREE.TubeGeometry(curva, cerrada ? 140 : 420, modoC === 'ambos' ? 0.8 : 0.55, 6), mat));
+    const n = modoC === 'ambos' ? 4 : 1;
+    for (let j = 0; j < n; j++) { const f = new THREE.Mesh(cono, punta); cg.add(f); viajeros.push({ f, c, u: j / n }); }
+  }
+  pasoC(0);
+}
+function pasoC(dt) {
+  recorrido += dt * 45;                                      // mm por segundo a lo largo de la línea
+  const pasoMm = { toroidal: 3, poloidal: 1.5, ambos: 2 }[modoC];
+  for (const w of viajeros) {
+    const n = w.c.length - 1, i = (w.u * n + recorrido / pasoMm) % n, a = w.c[Math.floor(i)], b = w.c[Math.floor(i) + 1];
+    w.f.position.lerpVectors(a, b, i % 1); aux.subVectors(b, a); if (aux.lengthSq() > 1e-9) w.f.quaternion.setFromUnitVectors(EJE, aux.normalize());
+  }
+}
+$('c-r').addEventListener('input', armarCampos);
+segmento('c-modo', (m) => { modoC = m; armarCampos(); });
+
+/* ---------- 4. Órbitas ---------- */
+const og = new THREE.Group(); toro.add(og);
+const bola = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 })); og.add(bola);
+const huellaO = trazo(0x6ee7a8, 2.2, 3200, og);
+const O = { q: 1, m: 1 };
+function lanzarO() {
+  const v = $('o-v').value * 1e5, B = +$('o-b').value, a = $('o-a').value * Math.PI / 180, x = [74, 0, 0];
+  $('o-o-v').textContent = num(v / 1e5) + '·10⁵ m/s'; $('o-o-b').textContent = num(B) + ' T'; $('o-o-a').textContent = $('o-a').value + '°';
+  Object.assign(O, { v0: v, B, t: 0, rebotes: 0, signo: 1, vueltas: 0, fuera: false, qm: O.q * F.E / (O.m * F.U), p: { x, v: F.velocidadEnCampo(x, v, a, 0, F.campo(...x, B, 'ambos')) }, puntos: [...x], resto: 0 });
+  O.dt = 2 * Math.PI / (O.qm * B * 1.9) / 50;                // al menos 50 pasos por giro en la zona de campo más intenso
+  O.reloj = 0.17e-6 * 3e5 / v;                               // segundos reales por segundo de pantalla
+  bola.position.set(...x); huellaO.userData.poner(O.puntos); datosO();
+}
+function pasoO(dt) {
+  if (O.fuera) return;
+  O.resto += dt * O.reloj;
+  while (O.resto >= O.dt) {
+    O.resto -= O.dt; O.t += O.dt;
+    const ant = Math.atan2(O.p.x[1], O.p.x[0]); const b = F.campo(...O.p.x, O.B, 'ambos'); F.boris(O.p, O.qm, O.dt, b);
+    let d = Math.atan2(O.p.x[1], O.p.x[0]) - ant; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); O.vueltas += d / (2 * Math.PI);
+    const s = Math.sign(F.punto(O.p.v, b)); if (s && s !== O.signo) { O.signo = s; O.rebotes++; }
+    O.cont = (O.cont || 0) + 1; if (O.cont % 4 === 0) O.puntos.push(...O.p.x);
+    if (F.flujo(...O.p.x) >= 1) { O.fuera = true; break; }
+  }
+  if (O.puntos.length > 9600) O.puntos.splice(0, O.puntos.length - 9600);
+  bola.position.set(...O.p.x); huellaO.userData.poner(O.puntos); datosO();
+}
+function datosO() {
+  $('d-tipo').textContent = O.fuera ? 'tocó la pared' : O.rebotes > 0 ? 'atrapada: rebota' : O.vueltas > 1 ? 'pasante: da la vuelta' : 'observando…';
+  $('d-ot').textContent = num(O.t * 1e6, 2) + ' µs';
+  const e = Math.abs(F.norma(O.p.v) / O.v0 - 1); $('d-err').textContent = e < 1e-9 ? 'menos de 10⁻⁹' : e.toExponential(1).replace('.', ',');
+}
+['o-v', 'o-b', 'o-a'].forEach((i) => $(i).addEventListener('input', lanzarO));
+segmento('o-part', (s) => { [O.q, O.m] = s.split(',').map(Number); lanzarO(); });
+$('o-rein').addEventListener('click', lanzarO);
+
+/* ---------- 5. Confinamiento ---------- */
+const kg = new THREE.Group(); toro.add(kg);
+const N = 120, KB = 2, KV = 3e5, KQM = F.E / F.U, KDT = 2 * Math.PI / (KQM * KB * 1.9) / 45;
+const nube = new THREE.InstancedMesh(new THREE.SphereGeometry(1.7, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), N);
+nube.instanceMatrix.setUsage(THREE.DynamicDrawUsage); nube.frustumCulled = false; kg.add(nube);
+const TEXTO_K = {
+  nada: 'Sin campo, cada partícula sigue en línea recta y choca con la pared en una fracción de microsegundo.',
+  toroidal: 'Con el campo toroidal solo, las partículas giran, pero derivan de a poco: las positivas hacia un lado y las negativas hacia el otro.',
+  ambos: 'Con los dos campos, cada partícula pasa por arriba y por abajo del anillo. La deriva se compensa y queda confinada.'
+};
+let modoK = 'toroidal', K = [], tK = 0, restoK = 0;
+const mt = new THREE.Matrix4(), CP = new THREE.Color(0x6ee7a8), CN = new THREE.Color(0xffb347), CX = new THREE.Color(0x5a6b72);
+function lanzarK() {
+  K = []; tK = 0; restoK = 0; $('k-texto').textContent = TEXTO_K[modoK];
+  for (let i = 0; i < N; i++) {
+    const s = Math.sqrt((i + 0.5) / N) * 0.55, a = i * 2.399963, d = F.R_PARED ** 2 - F.R0 ** 2;
+    const R = Math.sqrt(F.R0 ** 2 + s * Math.cos(a) * d), z = s * Math.sin(a) * F.K / 2 * d / R, f = i * 1.7;
+    const x = [R * Math.cos(f), R * Math.sin(f), z];
+    K.push({ x, v: F.velocidadEnCampo(x, KV, Math.acos(1 - 2 * ((i * 0.618) % 1)), i, F.campo(...x, KB, 'toroidal')), q: i % 2 ? 1 : -1, ok: true });
+    nube.setColorAt(i, i % 2 ? CP : CN);
+  }
+  nube.instanceColor.needsUpdate = true; dibujarK();
+}
+function pasoK(dt) {
+  if (tK > 60e-6 || !K.some((p) => p.ok)) return;
+  restoK += dt * (modoK === 'nada' ? 0.06e-6 : 0.45e-6);     // sin campo se va tan rápido que se muestra más lento
+  let n = 0;
+  while (restoK >= KDT && n++ < 60) {
+    restoK -= KDT; tK += KDT;
+    for (let i = 0; i < N; i++) { const p = K[i]; if (!p.ok) continue; F.boris(p, p.q * KQM, KDT, F.campo(...p.x, KB, modoK)); if (F.flujo(...p.x) >= 1) { p.ok = false; nube.setColorAt(i, CX); nube.instanceColor.needsUpdate = true; } }
+  }
+  dibujarK();
+}
+function dibujarK() {
+  let n = 0; K.forEach((p, i) => { if (p.ok) n++; mt.makeTranslation(...p.x); nube.setMatrixAt(i, mt); }); nube.instanceMatrix.needsUpdate = true;
+  $('d-n').textContent = n + ' de ' + N; $('d-kt').textContent = num(tK * 1e6, 2) + ' µs';
+}
+segmento('k-modo', (m) => { modoK = m; lanzarK(); });
+$('k-rein').addEventListener('click', lanzarK);
+
+/* ---------- vistas, cámara y teclado ---------- */
+function ponerSello(b, t) {
+  if (selloTexto === b + t) return; selloTexto = b + t;
+  const s = $('sello'); s.className = 'sello' + (b === 'ILUSTRATIVO' ? ' ilus' : ''); s.innerHTML = '<b></b> · <span></span>'; s.firstChild.textContent = b; s.lastChild.textContent = t;
+}
+const SELLO = {
+  modelo: ['ILUSTRATIVO', 'maqueta didáctica; el plasma es luz.'],
+  campos: ['CALCULADO', 'equilibrio ideal; las puntas blancas marcan el sentido.'],
+  orbitas: ['CALCULADO', 'integración paso a paso (método de Boris).'],
+  confina: ['CALCULADO', `${N} partículas independientes, con los números de un campo de 2 T.`]
+};
+function encuadrar(girar = true) {
+  const e = vista === 'modelo' ? $('explota').value / 100 : 0;
+  const c = { modelo: [0, 0.105 + e * 0.1, 0, 0.4 + e * 0.5], lorentz: [0, 0.125, 0, 0.62] }[vista] || [0, 0.13, 0, 0.33];
+  const d = c[3] / (2 * Math.tan(camara.fov * Math.PI / 360)) * Math.max(1, 1.08 / camara.aspect) * (vista === 'modelo' ? 0.95 : 0.9);
+  const dir = girar ? { modelo: [0.45, 0.42, 1], lorentz: [0.55, 0.75, 1] }[vista] || [0.35, 0.95, 1] : camara.position.clone().sub(mando.target).toArray();
+  mando.target.set(c[0], c[1], c[2]); camara.position.set(...dir).normalize().multiplyScalar(d).add(mando.target); mando.update();
+}
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function abrir(v, foco) {
+  vista = v;
+  tabs.forEach((t) => { const s = t.dataset.vista === v; t.setAttribute('aria-selected', s); t.tabIndex = s ? 0 : -1; $('p-' + t.dataset.vista).hidden = !s; if (s) { if (foco) t.focus(); const c = t.parentElement; c.scrollLeft = t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2; } });
+  $('panel').scrollTop = 0;
+  lz.visible = v === 'lorentz'; cg.visible = v === 'campos'; og.visible = v === 'orbitas'; kg.visible = v === 'confina';
+  for (const k of ['v', 'B', 'F']) vec[k].e.ver = false;
+  $('etis').hidden = v !== 'modelo'; $('pausa').hidden = $('lenta').hidden = v === 'modelo';
+  aspecto();
+  if (v === 'lorentz') prepararL(); else ponerSello(...SELLO[v]);
+  if (v === 'campos') armarCampos(); if (v === 'orbitas') lanzarO(); if (v === 'confina') lanzarK();
+  encuadrar();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => abrir(t.dataset.vista));
+  t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abrir(tabs[(i + d + tabs.length) % tabs.length].dataset.vista, true); } });
+});
+let pausado = quieto, lenta = false;
+function pausar(p) { pausado = p; $('pausa').textContent = p ? 'Seguir' : 'Pausa'; $('pausa').setAttribute('aria-pressed', p); if (vista === 'lorentz') pasoL(0); }
+$('pausa').addEventListener('click', () => pausar(!pausado));
+$('lenta').addEventListener('click', () => { lenta = !lenta; $('lenta').setAttribute('aria-pressed', lenta); });
+$('etis').addEventListener('click', () => { conNombres = !conNombres; $('etis').setAttribute('aria-pressed', conNombres); aspecto(); });
+$('centro').addEventListener('click', () => encuadrar());
+lienzo.addEventListener('keydown', (e) => {
+  const d = camara.position.clone().sub(mando.target), s = new THREE.Spherical().setFromVector3(d), g = 0.12;
+  if (e.key === 'ArrowLeft') s.theta -= g; else if (e.key === 'ArrowRight') s.theta += g; else if (e.key === 'ArrowUp') s.phi -= g; else if (e.key === 'ArrowDown') s.phi += g;
+  else if (e.key === '+' || e.key === '=') s.radius *= 0.9; else if (e.key === '-') s.radius *= 1.1;
+  else if (e.key === ' ') { e.preventDefault(); if (vista !== 'modelo') pausar(!pausado); return; } else return;
+  e.preventDefault(); s.makeSafe(); s.radius = Math.max(mando.minDistance, Math.min(mando.maxDistance, s.radius)); camara.position.setFromSpherical(s).add(mando.target); mando.update();
+});
+
+let listo = false;
+new ResizeObserver(() => {
+  ancho = caja.clientWidth; alto = caja.clientHeight; if (!ancho || !alto) return;
+  renderer.setSize(ancho, alto); camara.aspect = ancho / alto; camara.updateProjectionMatrix();
+  trazos.forEach((m) => m.resolution.set(ancho, alto)); if (listo) encuadrar(false);
+}).observe(caja);
+ancho = caja.clientWidth; alto = caja.clientHeight; camara.aspect = ancho / alto || 1; camara.updateProjectionMatrix();
+pausar(pausado); abrir(tabs.some((t) => t.dataset.vista === location.hash.slice(1)) ? location.hash.slice(1) : 'modelo');
+$('aviso').hidden = true; listo = true;
+
+let antes = performance.now();
+renderer.setAnimationLoop((ahora) => {
+  const dt = Math.min(0.05, (ahora - antes) / 1000) * (lenta ? 0.25 : 1); antes = ahora;
+  if (!pausado) { if (vista === 'lorentz') pasoL(dt); else if (vista === 'campos') pasoC(dt); else if (vista === 'orbitas') pasoO(dt); else if (vista === 'confina') pasoK(dt); }
+  mando.update(); renderer.render(escena, camara); ubicarEtiquetas();
+});
+
+/* Aviso a la página que lo contiene */
+const avisar = () => { if (parent !== window) parent.postMessage({ type: 'nucleo:model-ready', model: 'toro10' }, '*'); };
+addEventListener('message', (e) => { if (e.data?.type === 'nucleo:model-ready-query' && e.data.model === 'toro10') avisar();
+  if (e.source === parent && e.data?.type === 'toro10:vista' && tabs.some((t) => t.dataset.vista === e.data.vista)) abrir(e.data.vista); });
+avisar();
+</script>
+</body>
+</html>

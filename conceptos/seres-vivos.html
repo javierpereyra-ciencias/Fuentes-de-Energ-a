@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energía y Seres Vivos | Energía Nuclear</title>
+  <meta name="description" content="Metabolismo basal, regulación de la temperatura, relación superficie-volumen y alimentación: la física del calor en los seres vivos.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Energía Nuclear">
+  <meta property="og:title" content="Energía y Seres Vivos | Energía Nuclear">
+  <meta property="og:description" content="Metabolismo basal, regulación de la temperatura, relación superficie-volumen y alimentación: la física del calor en los seres vivos.">
+  <meta property="og:image" content="https://fuentes-de-energ-a.vercel.app/assets/generated/hero-laboratorio-nuclear.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js" crossorigin="anonymous" integrity="sha384-GYcZF/Xz4/6ZHVch5eVcYcyWmSCvO3+ffsxF+B9hfRyc3XCkSws7SO5ZSGqHlUNH"></script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" crossorigin="anonymous" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nucleo: {
+              black: '#06090C', dark: '#0B1014', gray: '#141A20', mid: '#1C232A',
+              silver: '#A8B5BD', silverLight: '#C8D4DC', silverDark: '#5A6B72',
+              // Color temático de Seres vivos
+              accent: '#84CC16',
+              accentLight: '#BEF264',
+              accentDark: '#4D7C0F',
+              accentDeep: '#365314',
+              accentDim: 'rgba(132,204,22,0.15)',
+              // Complementarios
+              warm: '#F59E0B', warmLight: '#FCD34D',
+              plasma: '#A855F7', plasmaLight: '#C084FC',
+              cyan: '#00E5FF',
+            }
+          },
+          fontFamily: {
+            heading: ['Playfair Display', 'Georgia', 'serif'],
+            body: ['Cormorant Garamond', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: #84CC16; color: #06090C; }
+    body { font-family: 'Cormorant Garamond', Georgia, serif; background: #06090C; color: #C8D4DC; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #06090C; }
+    ::-webkit-scrollbar-thumb { background: #84CC16; border-radius: 3px; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeInUp { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .delay-100 { animation-delay: 100ms; } .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; } .delay-400 { animation-delay: 400ms; }
+
+    .accent-line { width: 60px; height: 3px; background: linear-gradient(90deg, #365314, #84CC16, #BEF264); }
+    .accent-line-thin { width: 30px; height: 2px; background: #84CC16; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reading-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #84CC16, #A855F7); width: 0%; transition: width 0.15s ease-out; z-index: 9999; }
+
+    .section-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: rgba(132,204,22, 0.3); line-height: 1; }
+
+    .inline-stat { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.1em 0.4em; background: rgba(132,204,22,0.12); border-bottom: 2px solid #84CC16; font-family: 'Inter', sans-serif; font-weight: 600; color: #BEF264; }
+    .inline-stat .val { font-size: 1.05em; }
+    .inline-stat-warm { background: rgba(245,158,11,0.12); border-bottom-color: #F59E0B; color: #FCD34D; }
+
+    .equation-block {
+      font-family: 'Inter', sans-serif;
+      padding: 1.5rem 2rem;
+      margin: 2rem 0;
+      background: rgba(132,204,22,0.04);
+      border-left: 3px solid #84CC16;
+      font-size: 1.1rem;
+      color: #BEF264;
+      overflow-x: auto;
+    }
+    .equation-block .eq-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #84CC16; margin-bottom: 0.5rem; }
+
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      line-height: 1.4;
+      color: #C8D4DC;
+      padding: 1rem 0 1rem 1.5rem;
+      border-left: 4px solid #84CC16;
+      margin: 2.5rem 0;
+    }
+
+    .dato-box {
+      font-family: 'Inter', sans-serif;
+      background: rgba(245, 158, 11, 0.04);
+      border-left: 3px solid #F59E0B;
+      padding: 14px 18px;
+      margin: 24px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #C8D4DC;
+    }
+    .dato-box .dato-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #F59E0B; margin-bottom: 6px; }
+
+    .chip { display: inline-block; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(132,204,22,0.12); color: #BEF264; border: 1px solid rgba(132,204,22,0.25); }
+    .chip-warm { background: rgba(245,158,11,0.12); color: #FCD34D; border-color: rgba(245,158,11,0.25); }
+    .chip-plasma { background: rgba(168,85,247,0.12); color: #C084FC; border-color: rgba(168,85,247,0.25); }
+
+    .sibling-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .sibling-link:hover { border-color: rgba(132,204,22,0.3); background: rgba(132,204,22,0.04); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(132,204,22,0.15); }
+    .sibling-link-fision { border-color: rgba(220,38,38,0.15); }
+    .sibling-link-fision:hover { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.04); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(220,38,38,0.15); }
+
+    .glow-blue { box-shadow: 0 0 40px rgba(132,204,22,0.4), inset 0 0 20px rgba(132,204,22,0.2); }
+    .toc-sidebar { position: absolute; top: 0; right: -230px; width: 180px; }
+    .toc-inner { position: sticky; top: 5rem; }
+    .toc-inner .toc-title { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #5A6B72; margin-bottom: 0.75rem; }
+    .toc-inner a { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0 0.3rem 0.75rem; font-family: 'Inter', sans-serif; font-size: 11px; color: #5A6B72; text-decoration: none; border-left: 2px solid transparent; transition: all 0.2s ease; margin-bottom: 1px; }
+    .toc-inner a:hover { color: #C8D4DC; border-left-color: rgba(132,204,22,0.3); }
+    .toc-inner a.active { color: #BEF264; border-left-color: #84CC16; font-weight: 600; }
+    .toc-inner a .num { font-weight: 700; font-size: 9px; color: #84CC16; min-width: 1.2rem; }
+    .toc-mobile-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; width: 44px; height: 44px; border-radius: 50%; background: #84CC16; color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(132,204,22,0.4); border: none; transition: transform 0.2s; }
+    .toc-mobile-btn:hover { transform: scale(1.1); }
+    .toc-overlay { position: fixed; inset: 0; background: rgba(6,9,12,0.96); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+    .toc-overlay.open { display: flex; }
+    .toc-overlay a { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #5A6B72; text-decoration: none; transition: color 0.2s; }
+    .toc-overlay a:hover { color: #BEF264; }
+    .toc-overlay .close-toc { position: absolute; top: 2rem; right: 2rem; width: 40px; height: 40px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
+    .toc-overlay .close-toc:hover { background: rgba(132,204,22,0.2); }
+    @media (max-width: 1279px) { .toc-sidebar { display: none; } .toc-mobile-btn { display: flex; } }
+    @media (min-width: 1280px) { .toc-mobile-btn { display: none; } .toc-overlay { display: none !important; } }
+    .glosario { border-bottom: 1px dotted; cursor: help; position: relative; }
+    .glosario::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1C232A; color: #C8D4DC; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 400; padding: 0.35rem 0.6rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 999; }
+    .glosario:hover::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+    @media print { body { background: white; color: black; } }
+  
+    /* Simuladores, actividades y código */
+    .sim { font-family: 'Inter', sans-serif; border: 1px solid rgba(132,204,22,0.35); border-radius: 10px; background: #0B1014; padding: 1.25rem; margin: 1.5rem 0; }
+    .sim h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+    .sim > p { font-size: 14px; line-height: 1.55; color: #A8B5BD; margin-bottom: 1rem; }
+    .sim-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0,1fr); }
+    @media (min-width: 768px) { .sim-grid.dos { grid-template-columns: 260px minmax(0,1fr); } }
+    .sim label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: #E6EEF2; }
+    .sim output { color: #BEF264; font-variant-numeric: tabular-nums; text-align: right; }
+    .sim input[type=range] { width: 100%; height: 26px; accent-color: #84CC16; margin-bottom: .6rem; cursor: pointer; }
+    .sim select, .sim input[type=number] { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: #141A20; color: #E6EEF2; font-size: 14px; margin: .3rem 0 .8rem; }
+    .sim button { min-height: 40px; padding: 8px 14px; border: 1px solid rgba(132,204,22,.5); border-radius: 6px; background: rgba(132,204,22,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sim button:hover { background: rgba(132,204,22,.28); }
+    .sim button[aria-pressed="true"] { background: rgba(132,204,22,.4); }
+    .sim :focus-visible, details summary:focus-visible { outline: 2px solid #BEF264; outline-offset: 2px; }
+    .sim canvas, .sim svg { display: block; width: 100%; }
+    .sim .lectura { font-size: 14px; line-height: 1.55; color: #C8D4DC; margin-top: .75rem; min-height: 3.1em; }
+    .barra-fila { display: grid; grid-template-columns: 112px minmax(0,1fr) 92px; gap: 10px; align-items: center; font-size: 13px; color: #C8D4DC; margin-bottom: 8px; }
+    .barra-fila i { display: block; height: 18px; border-radius: 3px; min-width: 2px; }
+    .barra-fila b { text-align: right; font-variant-numeric: tabular-nums; color: #fff; }
+    .tabla { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; color: #C8D4DC; }
+    .tabla th { text-align: left; font-size: 12px; color: #BEF264; padding: 8px 10px; border-bottom: 1px solid rgba(132,204,22,.4); }
+    .tabla td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+    .actividad { border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #0B1014; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .actividad h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: .4rem; }
+    .actividad p, .actividad li { font-size: 1.12rem; line-height: 1.55; color: #A8B5BD; }
+    .actividad ol, .actividad ul { margin: .4rem 0 .4rem 1.3rem; list-style: decimal; } .actividad ul { list-style: disc; }
+    .actividad details { margin-top: .6rem; } .actividad summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #BEF264; min-height: 28px; }
+    .codigo { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; line-height: 1.55; color: #DCE6EC; background: #10161B; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; white-space: pre; margin: .8rem 0; }
+  </style>
+  <!-- Contención responsive compartida para fórmulas y medios científicos -->
+  <style id="responsive-content-safety">
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video, canvas, iframe { max-width: 100%; }
+    mjx-container[jax="CHTML"][display="true"],
+    .equation-block,
+    .dato-box,
+    p:has(mjx-container) {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767px) {
+      .glosario::after {
+        position: fixed;
+        inset: auto 1rem 4.75rem;
+        width: auto;
+        max-width: none;
+        white-space: normal;
+        transform: none;
+      }
+      mjx-container[jax="CHTML"][display="true"] { padding-bottom: .35rem; }
+      table { max-width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="reading-bar" id="reading-bar"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(6,9,12,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex items-center justify-between h-14 md:h-16">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="../inicio.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors flex items-center gap-1"><span class="iconify" data-icon="lucide:home" data-width="14"></span><span class="hidden sm:inline">Inicio</span></a>
+        <span class="text-nucleo-accent/60">/</span>
+        <a href="introduccion-fisica.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-nucleo-accent/60">/</span>
+        <span class="text-nucleo-accent font-semibold">Seres vivos</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative pt-24 pb-12 md:pt-32 md:pb-16 bg-nucleo-black overflow-hidden">
+  <div class="absolute inset-0" style="background: radial-gradient(ellipse 50% 60% at 80% 45%, rgba(132,204,22,0.20) 0%, transparent 65%); pointer-events: none;"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
+    <div class="max-w-4xl">
+      <div class="flex items-center gap-3 mb-5"><div class="accent-line"></div><span class="text-[11px] font-bold uppercase tracking-[0.3em] text-nucleo-accent">Física 4º año · Eje 4</span></div>
+      <h1 class="font-heading text-4xl md:text-5xl lg:text-6xl font-bold uppercase leading-[1.05] tracking-tight text-white mb-5">La energía<br><span class="text-nucleo-accent">y los seres vivos</span></h1>
+      <p class="text-base md:text-xl text-nucleo-silver max-w-2xl leading-relaxed mb-6">En reposo, tu cuerpo libera alrededor de 80 watts, como una lamparita de las de antes. La física que explica una estufa también explica por qué un bebé necesita abrigo y un elefante, orejas grandes.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="chip">Metabolismo basal</span>
+        <span class="chip">Superficie y volumen</span>
+        <span class="chip">Transpiración</span>
+        <span class="chip">Alimentos</span>
+        <span class="chip">Simulador</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16" style="overflow:visible;">
+  <main class="max-w-4xl mx-auto relative">
+
+    <aside class="toc-sidebar" aria-label="Tabla de contenidos">
+      <div class="toc-inner">
+        <div class="toc-title">En esta página</div>
+        <a href="#sec01"><span class="num">01</span> El cuerpo como sistema</a>
+        <a href="#sec02"><span class="num">02</span> Regular la temperatura</a>
+        <a href="#sec03"><span class="num">03</span> Superficie y volumen</a>
+        <a href="#sec04"><span class="num">04</span> Actividades</a>
+      </div>
+    </aside>
+    <button class="toc-mobile-btn" id="tocMobileBtn" aria-label="Abrir tabla de contenidos"><span class="iconify" data-icon="lucide:list" data-width="20"></span></button>
+    <div class="toc-overlay" id="tocOverlay">
+      <button class="close-toc" id="tocClose" aria-label="Cerrar tabla de contenidos">✕</button>
+      <a href="#sec01" class="toc-mobile-link">01 · El cuerpo como sistema</a>
+      <a href="#sec02" class="toc-mobile-link">02 · Regular la temperatura</a>
+      <a href="#sec03" class="toc-mobile-link">03 · Superficie y volumen</a>
+      <a href="#sec04" class="toc-mobile-link">04 · Actividades</a>
+    </div>
+
+    <section class="reveal mb-16" id="sec01">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">01</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Todo lo que comés es energía química</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La energía de casi todos los seres vivos viene del Sol. Las plantas la guardan en enlaces químicos por fotosíntesis y los animales la toman de los alimentos. El cuerpo la usa para tres cosas: <strong class="text-nucleo-accentLight">funcionar</strong> (corazón, cerebro, respiración), <strong class="text-nucleo-accentLight">hacer trabajo</strong> (caminar, levantar peso) y <strong class="text-nucleo-accentLight">producir calor</strong>.</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El <strong class="text-nucleo-accentLight">metabolismo basal</strong> es el gasto mínimo para seguir vivo, en reposo total. En un adulto ronda las 1.300 a 1.800 kcal por día.</p>
+      <div class="equation-block"><span class="eq-label">Potencia de una persona en reposo</span>\[P = \frac{1.650\ \text{kcal}}{1\ \text{día}} = \frac{1.650 \times 4.184\ \text{J}}{86.400\ \text{s}} \approx 80\ \text{W}\]</div>
+      <div class="dato-box"><span class="dato-label">Un aula es una estufa</span><p>Treinta estudiantes sentados liberan unos 100 W cada uno: 3.000 W en total. Por eso el aula se calienta sola en invierno y hay que ventilar.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec02">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">02</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Cómo ganar y perder calor</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Los animales de <strong class="text-nucleo-accentLight">sangre caliente</strong> mantienen casi fija su temperatura interna. Para lograrlo, lo que producen y lo que pierden tiene que equilibrarse.</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Mecanismo</th><th scope="col">En los seres vivos</th></tr></thead><tbody><tr><td>Conducción</td><td>Echarse sobre el piso fresco; la grasa aísla a una ballena</td></tr><tr><td>Convección</td><td>El viento enfría; las orejas del elefante funcionan como radiador</td></tr><tr><td>Radiación</td><td>La piel emite infrarrojo: es lo que ve una cámara térmica</td></tr><tr><td>Evaporación</td><td>Cada gramo de sudor que se evapora se lleva unos 2.400 J</td></tr><tr><td>Pelaje y plumas</td><td>Atrapan aire quieto, que conduce muy poco</td></tr><tr><td>Tiritar</td><td>Los músculos trabajan sólo para producir calor</td></tr></tbody></table></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Las <strong class="text-nucleo-accentLight">plantas</strong> no pueden moverse a la sombra. Pierden calor por convección y evaporación, y la forma de la hoja importa: una hoja con muchos lóbulos se enfría mejor que una grande y entera.</p>
+      <div class="dato-box"><span class="dato-label">Por qué agobia la humedad</span><p>Transpirar no enfría: enfría que el sudor se evapore. Con el aire cargado de humedad la evaporación se frena y el cuerpo pierde su mejor defensa.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec03">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">03</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">El tamaño importa</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Un animal produce calor en todo su <strong class="text-nucleo-accentLight">volumen</strong>, pero lo pierde por su <strong class="text-nucleo-accentLight">superficie</strong>. Si se duplica el tamaño lineal, la superficie se multiplica por 4 y el volumen por 8. La relación entre ambas cae a la mitad.</p>
+      <div class="equation-block"><span class="eq-label">Para una esfera de radio r</span>\[\frac{S}{V} = \frac{4\pi r^2}{\tfrac{4}{3}\pi r^3} = \frac{3}{r}\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Los chicos pierden calor con facilidad. Por eso un ratón come sin parar, un bebé necesita más abrigo que un adulto y nos <strong class="text-nucleo-accentLight">acurrucamos</strong> cuando hace frío: achicamos la superficie sin cambiar el volumen.</p>
+      <div class="sim" id="simVida"><h3>Del colibrí al elefante</h3><p>El animal se aproxima a una esfera con la densidad del agua. El metabolismo sale de la ley de Kleiber: 70 · m^0,75 kcal por día.</p>
+        <div class="sim-grid dos"><div><label for="viM">Masa <output id="viM-o"></output></label><input type="range" id="viM" min="-2.3" max="3.7" step="0.01" value="1.85"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-m="0.005">Colibrí</button><button type="button" data-m="0.025">Ratón</button><button type="button" data-m="3.5">Bebé</button><button type="button" data-m="70">Adulto</button><button type="button" data-m="5000">Elefante</button></div></div>
+          <div><div class="barra-fila"><span>Superficie por kg</span><i id="viB1" style="background:#38BDF8"></i><b id="viP1"></b></div><div class="barra-fila"><span>Gasto por kg</span><i id="viB2" style="background:#84CC16"></i><b id="viP2"></b></div><div class="barra-fila"><span>Gasto total</span><span></span><b id="viP3"></b></div><p class="lectura" id="viL" role="status"></p></div></div></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Las barras usan escala logarítmica, para que entren en el mismo gráfico un colibrí y un elefante. La ley de Kleiber es una tendencia entre muchas especies: un animal concreto puede apartarse.</p>
+    </section>
+
+    <section class="reveal mb-16" id="sec04">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">04</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Para trabajar en clase</h2>
+      </div>
+      <div class="actividad"><h3>Papas en vez de animales</h3><p>Herví una papa grande y varias chicas hasta que estén a la misma temperatura. Sacalas y medí cada 3 minutos la temperatura en el centro.</p><ul><li>¿Cuál se enfría primero?</li><li>Envolvé una en algodón: ¿qué adaptación animal estás imitando?</li><li>Mojá otra y ponela frente a un ventilador: ¿y ahora?</li></ul><details><summary>Ver una respuesta posible</summary><p>Las chicas se enfrían antes, porque tienen más superficie por cada gramo. El algodón imita el pelaje: aire quieto atrapado. La papa mojada imita la transpiración, y suele ser la que más rápido se enfría. Trabajen con guantes: el agua hirviendo quema.</p></details></div>
+      <div class="actividad"><h3>Tu día en joules</h3><p>Anotá durante un día lo que comés y sumá las kilocalorías de las etiquetas. Pasalas a joules y calculá tu potencia media en watts. ¿Cuántas lámparas LED de 10 W encenderías?</p><details><summary>Ver una respuesta posible</summary><p>2.200 kcal son 9,2 MJ. Divididos por 86.400 s dan unos 107 W: cerca de once lámparas LED. Este cálculo sirve para entender unidades, no para decidir cuánto comer.</p></details></div>
+      <div class="actividad"><h3>Para debatir</h3><p>¿Podría existir un mamífero del tamaño de una hormiga? ¿Y un gigante como King Kong? Usen la relación superficie-volumen en los dos casos.</p><details><summary>Ver una respuesta posible</summary><p>La hormiga-mamífero perdería calor tan rápido que no podría comer lo suficiente. Con King Kong el problema es doble: le costaría eliminar el calor, y sus huesos resistirían según su sección (tamaño al cuadrado) un peso que crece al cubo.</p></details></div>
+      <div class="actividad"><h3>Con Python</h3><p>¿Qué fracción de su propio peso debería comer cada animal, si su comida aporta 1.500 kcal por kilo?</p><pre class="codigo" tabindex="0" aria-label="Código en Python"><code>animales = {&quot;colibrí&quot;: 0.005, &quot;ratón&quot;: 0.025, &quot;bebé&quot;: 3.5,
+            &quot;adulto&quot;: 70, &quot;elefante&quot;: 5000}      # masas en kg
+
+for nombre, masa in animales.items():
+    kcal = 70 * masa ** 0.75                     # ley de Kleiber
+    comida = kcal / 1500                         # kg por día
+    print(f&quot;{nombre:9} {kcal:9.1f} kcal/día   come {comida / masa * 100:5.1f} % de su peso&quot;)</code></pre></div>
+    </section>
+
+    <div class="reveal mb-10" style="background: rgba(132,204,22,0.04); border: 1px solid rgba(132,204,22,0.15); border-left: 3px solid #84CC16; padding: 1.5rem 2rem;">
+      <div class="flex items-center gap-2 mb-4"><span class="iconify text-nucleo-accent" data-icon="lucide:lightbulb" data-width="18"></span><h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight">Conceptos Clave</h3></div>
+      <ul class="space-y-2.5" style="list-style: none;">
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>Una persona en reposo libera unos <strong>80 W</strong>.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El calor se <strong>produce en el volumen</strong> y se <strong>pierde por la superficie</strong>.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>Los animales chicos tienen más superficie por kilo y por eso gastan más por kilo.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>Pelaje, grasa, sudor y temblor son respuestas físicas al mismo problema.</span></li>
+      </ul>
+    </div>
+
+    <div class="reveal mb-10">
+      <h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight mb-4 flex items-center gap-2"><span class="iconify text-nucleo-accent" data-icon="lucide:link" data-width="16"></span>Temas Relacionados</h3>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <a href="calor.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Calor y temperatura</span><p class="text-sm text-nucleo-silver mt-1">Las leyes de los tres mecanismos</p></a>
+        <a href="energias/biomasa.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Biomasa</span><p class="text-sm text-nucleo-silver mt-1">La energía química que guardan los seres vivos</p></a>
+        <a href="medicina.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Medicina nuclear</span><p class="text-sm text-nucleo-silver mt-1">El PET muestra qué tejidos gastan más energía</p></a>
+      </div>
+    </div>
+
+    <nav class="grid sm:grid-cols-2 gap-4 mb-12 mt-16" aria-label="Página anterior y siguiente">
+      <a href="calor.html" class="sibling-link text-nucleo-silverDark hover:text-white"><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-left" data-width="20"></span><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Anterior</div><div class="font-heading text-lg font-bold text-white">Calor y temperatura</div></div></a>
+      <a href="termodinamica.html" class="sibling-link text-nucleo-silverDark hover:text-white justify-end text-right"><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Siguiente</div><div class="font-heading text-lg font-bold text-white">Termodinámica</div></div><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-right" data-width="20"></span></a>
+    </nav>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="relative py-8 bg-nucleo-black border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-6 h-6 bg-nucleo-accent flex items-center justify-center rounded-sm"><span class="iconify text-nucleo-black" data-icon="lucide:heart-pulse" data-width="14"></span></div><span class="font-heading font-bold text-sm tracking-wider text-white uppercase">Energía Nuclear</span><span class="text-[11px] text-nucleo-silverDark ml-2">Seres vivos</span></div>
+      <div class="flex items-center gap-6"><a href="../inicio.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Inicio</a><a href="introduccion-fisica.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-[11px] uppercase tracking-wider text-nucleo-silverDark">Prof. Pereyra, Javier</span></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function n(v) { var d = v < 10 ? 2 : v < 100 ? 1 : 0; return v.toLocaleString('es-AR', { maximumFractionDigits: d }); }
+  function ver() {
+    var m = Math.pow(10, +$('viM').value), r = Math.pow(3 * m / 1000 / (4 * Math.PI), 1 / 3), s = 4 * Math.PI * r * r * 1e4 / m, k = 70 * Math.pow(m, 0.75), g = k / m;
+    $('viM-o').textContent = m < 1 ? n(m * 1000) + ' g' : n(m) + ' kg';
+    $('viB1').style.width = Math.max(3, (Math.log10(s) - 0.8) / 2.9 * 100) + '%'; $('viB2').style.width = Math.max(3, (Math.log10(g) - 0.6) / 2 * 100) + '%';
+    $('viP1').textContent = n(s) + ' cm²'; $('viP2').textContent = n(g) + ' kcal/día'; $('viP3').textContent = n(k * 4184 / 86400) + ' W';
+    var c = g / (70 * Math.pow(70, -0.25)); $('viL').textContent = c > 1.15 ? 'Cada kilo de este animal gasta ' + n(c) + ' veces lo que gasta un kilo de persona adulta.' : c < 0.87 ? 'Cada kilo de este animal gasta ' + n(1 / c) + ' veces menos que un kilo de persona adulta.' : 'Es el tamaño de una persona adulta: nuestra referencia.';
+  }
+  $('viM').addEventListener('input', ver);
+  document.querySelectorAll('#simVida [data-m]').forEach(function (b) { b.addEventListener('click', function () { $('viM').value = Math.log10(+b.dataset.m); ver(); }); }); ver();
+})();
+</script>
+
+<script>
+(function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
+</script>
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.02 });
+  els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
+<script>
+// TOC: mobile toggle
+(function(){
+  var btn = document.getElementById('tocMobileBtn');
+  var overlay = document.getElementById('tocOverlay');
+  var close = document.getElementById('tocClose');
+  if (!btn || !overlay) return;
+  btn.addEventListener('click', function(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; });
+  close.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; });
+  overlay.querySelectorAll('.toc-mobile-link').forEach(function(l){ l.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; }); });
+})();
+// TOC: scroll-based active section
+(function(){
+  var links = document.querySelectorAll('.toc-inner a');
+  if (!links.length) return;
+  var sections = [];
+  links.forEach(function(link){
+    var id = link.getAttribute('href');
+    if (id) { var el = document.querySelector(id); if (el) sections.push({ el: el, link: link }); }
+  });
+  if (!sections.length) return;
+  var current = null;
+  function update(){
+    var top = window.scrollY + 120;
+    var active = sections[0];
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= top) { active = sections[i]; break; }
+    }
+    if (active !== current) {
+      if (current) current.link.classList.remove('active');
+      active.link.classList.add('active');
+      current = active;
+    }
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>
+

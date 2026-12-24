@@ -421,6 +421,10 @@
         Temas Relacionados
       </h3>
       <div class="grid sm:grid-cols-3 gap-3">
+        <a href="electricidad-hogar.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Casa y red eléctrica</span>
+          <p class="text-sm text-nucleo-silver mt-1">Consumo, motores y sistema interconectado</p>
+        </a>
         <a href="atomos.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline">
           <span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Estructura de los Átomos</span>
           <p class="text-sm text-nucleo-silver mt-1">Protones, neutrones y electrones: las cargas en juego</p>
@@ -478,7 +482,7 @@
 <script>
 (function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
 (function(){
-  var els = document.querySelectorAll('section.reveal');
+  var els = document.querySelectorAll('.reveal');
   if (!els.length) return;
   var obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){

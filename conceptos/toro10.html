@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TORO-10 — Un Tokamak en 3D | Energía Nuclear</title>
+  <meta name="description" content="TORO-10: tokamak didáctico en 3D. Explorá sus piezas, la fuerza de Lorentz, los campos magnéticos, las órbitas y el confinamiento del plasma.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Energía Nuclear">
+  <meta property="og:title" content="TORO-10 — Un Tokamak en 3D | Energía Nuclear">
+  <meta property="og:description" content="TORO-10: tokamak didáctico en 3D. Explorá sus piezas, la fuerza de Lorentz, los campos magnéticos, las órbitas y el confinamiento del plasma.">
+  <meta property="og:image" content="https://fuentes-de-energ-a.vercel.app/assets/generated/hero-laboratorio-nuclear.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js" crossorigin="anonymous" integrity="sha384-GYcZF/Xz4/6ZHVch5eVcYcyWmSCvO3+ffsxF+B9hfRyc3XCkSws7SO5ZSGqHlUNH"></script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" crossorigin="anonymous" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nucleo: {
+              black: '#06090C', dark: '#0B1014', gray: '#141A20', mid: '#1C232A',
+              silver: '#A8B5BD', silverLight: '#C8D4DC', silverDark: '#5A6B72',
+              // Color temático de TORO-10
+              accent: '#93C5FD',
+              accentLight: '#93C5FD',
+              accentDark: '#1D4ED8',
+              accentDeep: '#1E3A8A',
+              accentDim: 'rgba(96,165,250,0.15)',
+              // Complementarios
+              warm: '#F59E0B', warmLight: '#FCD34D',
+              plasma: '#A855F7', plasmaLight: '#C084FC',
+              cyan: '#00E5FF',
+            }
+          },
+          fontFamily: {
+            heading: ['Playfair Display', 'Georgia', 'serif'],
+            body: ['Cormorant Garamond', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: #93C5FD; color: #06090C; }
+    body { font-family: 'Cormorant Garamond', Georgia, serif; background: #06090C; color: #C8D4DC; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #06090C; }
+    ::-webkit-scrollbar-thumb { background: #93C5FD; border-radius: 3px; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeInUp { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .delay-100 { animation-delay: 100ms; } .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; } .delay-400 { animation-delay: 400ms; }
+
+    .accent-line { width: 60px; height: 3px; background: linear-gradient(90deg, #1E3A8A, #93C5FD, #93C5FD); }
+    .accent-line-thin { width: 30px; height: 2px; background: #93C5FD; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reading-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #93C5FD, #A855F7); width: 0%; transition: width 0.15s ease-out; z-index: 9999; }
+
+    .section-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: rgba(96,165,250, 0.3); line-height: 1; }
+
+    .inline-stat { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.1em 0.4em; background: rgba(96,165,250,0.12); border-bottom: 2px solid #93C5FD; font-family: 'Inter', sans-serif; font-weight: 600; color: #93C5FD; }
+    .inline-stat .val { font-size: 1.05em; }
+    .inline-stat-warm { background: rgba(245,158,11,0.12); border-bottom-color: #F59E0B; color: #FCD34D; }
+
+    .equation-block {
+      font-family: 'Inter', sans-serif;
+      padding: 1.5rem 2rem;
+      margin: 2rem 0;
+      background: rgba(96,165,250,0.04);
+      border-left: 3px solid #93C5FD;
+      font-size: 1.1rem;
+      color: #93C5FD;
+      overflow-x: auto;
+    }
+    .equation-block .eq-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #93C5FD; margin-bottom: 0.5rem; }
+
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      line-height: 1.4;
+      color: #C8D4DC;
+      padding: 1rem 0 1rem 1.5rem;
+      border-left: 4px solid #93C5FD;
+      margin: 2.5rem 0;
+    }
+
+    .dato-box {
+      font-family: 'Inter', sans-serif;
+      background: rgba(245, 158, 11, 0.04);
+      border-left: 3px solid #F59E0B;
+      padding: 14px 18px;
+      margin: 24px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #C8D4DC;
+    }
+    .dato-box .dato-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #F59E0B; margin-bottom: 6px; }
+
+    .chip { display: inline-block; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(96,165,250,0.12); color: #93C5FD; border: 1px solid rgba(96,165,250,0.25); }
+    .chip-warm { background: rgba(245,158,11,0.12); color: #FCD34D; border-color: rgba(245,158,11,0.25); }
+    .chip-plasma { background: rgba(168,85,247,0.12); color: #C084FC; border-color: rgba(168,85,247,0.25); }
+
+    .sibling-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .sibling-link:hover { border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.04); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(96,165,250,0.15); }
+    .sibling-link-fision { border-color: rgba(220,38,38,0.15); }
+    .sibling-link-fision:hover { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.04); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(220,38,38,0.15); }
+
+    .glow-blue { box-shadow: 0 0 40px rgba(96,165,250,0.4), inset 0 0 20px rgba(96,165,250,0.2); }
+    .toc-sidebar { position: absolute; top: 0; right: -230px; width: 180px; }
+    .toc-inner { position: sticky; top: 5rem; }
+    .toc-inner .toc-title { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #5A6B72; margin-bottom: 0.75rem; }
+    .toc-inner a { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0 0.3rem 0.75rem; font-family: 'Inter', sans-serif; font-size: 11px; color: #5A6B72; text-decoration: none; border-left: 2px solid transparent; transition: all 0.2s ease; margin-bottom: 1px; }
+    .toc-inner a:hover { color: #C8D4DC; border-left-color: rgba(96,165,250,0.3); }
+    .toc-inner a.active { color: #93C5FD; border-left-color: #93C5FD; font-weight: 600; }
+    .toc-inner a .num { font-weight: 700; font-size: 9px; color: #93C5FD; min-width: 1.2rem; }
+    .toc-mobile-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; width: 44px; height: 44px; border-radius: 50%; background: #93C5FD; color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(96,165,250,0.4); border: none; transition: transform 0.2s; }
+    .toc-mobile-btn:hover { transform: scale(1.1); }
+    .toc-overlay { position: fixed; inset: 0; background: rgba(6,9,12,0.96); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+    .toc-overlay.open { display: flex; }
+    .toc-overlay a { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #5A6B72; text-decoration: none; transition: color 0.2s; }
+    .toc-overlay a:hover { color: #93C5FD; }
+    .toc-overlay .close-toc { position: absolute; top: 2rem; right: 2rem; width: 40px; height: 40px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
+    .toc-overlay .close-toc:hover { background: rgba(96,165,250,0.2); }
+    @media (max-width: 1279px) { .toc-sidebar { display: none; } .toc-mobile-btn { display: flex; } }
+    @media (min-width: 1280px) { .toc-mobile-btn { display: none; } .toc-overlay { display: none !important; } }
+    .glosario { border-bottom: 1px dotted; cursor: help; position: relative; }
+    .glosario::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1C232A; color: #C8D4DC; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 400; padding: 0.35rem 0.6rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 999; }
+    .glosario:hover::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+    @media print { body { background: white; color: black; } }
+  
+    /* Simuladores, actividades y código */
+    .sim { font-family: 'Inter', sans-serif; border: 1px solid rgba(96,165,250,0.35); border-radius: 10px; background: #0B1014; padding: 1.25rem; margin: 1.5rem 0; }
+    .sim h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+    .sim > p { font-size: 14px; line-height: 1.55; color: #A8B5BD; margin-bottom: 1rem; }
+    .sim-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0,1fr); }
+    @media (min-width: 768px) { .sim-grid.dos { grid-template-columns: 260px minmax(0,1fr); } }
+    .sim label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: #E6EEF2; }
+    .sim output { color: #93C5FD; font-variant-numeric: tabular-nums; text-align: right; }
+    .sim input[type=range] { width: 100%; height: 26px; accent-color: #60A5FA; margin-bottom: .6rem; cursor: pointer; }
+    .sim select, .sim input[type=number] { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: #141A20; color: #E6EEF2; font-size: 14px; margin: .3rem 0 .8rem; }
+    .sim button { min-height: 40px; padding: 8px 14px; border: 1px solid rgba(96,165,250,.5); border-radius: 6px; background: rgba(96,165,250,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sim button:hover { background: rgba(96,165,250,.28); }
+    .sim button[aria-pressed="true"] { background: rgba(96,165,250,.4); }
+    .sim :focus-visible, details summary:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
+    .sim canvas, .sim svg { display: block; width: 100%; }
+    .sim .lectura { font-size: 14px; line-height: 1.55; color: #C8D4DC; margin-top: .75rem; min-height: 3.1em; }
+    .barra-fila { display: grid; grid-template-columns: 112px minmax(0,1fr) 92px; gap: 10px; align-items: center; font-size: 13px; color: #C8D4DC; margin-bottom: 8px; }
+    .barra-fila i { display: block; height: 18px; border-radius: 3px; min-width: 2px; }
+    .barra-fila b { text-align: right; font-variant-numeric: tabular-nums; color: #fff; }
+    .tabla { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; color: #C8D4DC; }
+    .tabla th { text-align: left; font-size: 12px; color: #93C5FD; padding: 8px 10px; border-bottom: 1px solid rgba(96,165,250,.4); }
+    .tabla td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+    .actividad { border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #0B1014; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .actividad h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: .4rem; }
+    .actividad p, .actividad li { font-size: 1.12rem; line-height: 1.55; color: #A8B5BD; }
+    .actividad ol, .actividad ul { margin: .4rem 0 .4rem 1.3rem; list-style: decimal; } .actividad ul { list-style: disc; }
+    .actividad details { margin-top: .6rem; } .actividad summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #93C5FD; min-height: 28px; }
+    .codigo { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; line-height: 1.55; color: #DCE6EC; background: #10161B; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; white-space: pre; margin: .8rem 0; }
+    .energy3d-shell { position: relative; overflow: hidden; border: 1px solid rgba(96,165,250,0.35); border-radius: 10px; background: #06090C; }
+    .energy3d-frame, .energy3d-placeholder { display: block; width: 100%; height: 700px; border: 0; }
+    .energy3d-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-family: 'Inter', sans-serif; background: #0B1014; }
+    .energy3d-placeholder img { width: min(100%, 460px); height: auto; }
+    .energy3d-placeholder p { font-size: 14px; color: #A8B5BD; margin: 0; }
+    .energy3d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .energy3d-button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 9px 16px; border: 1px solid rgba(96,165,250,.55); border-radius: 6px; background: rgba(96,165,250,.14); color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .energy3d-button:hover { background: rgba(96,165,250,.3); }
+    .energy3d-shell:fullscreen .energy3d-frame { height: 100%; }
+    [hidden] { display: none !important; }
+    @media (max-width: 767px) { .energy3d-frame, .energy3d-placeholder { height: 760px; max-height: calc(100vh - 80px); min-height: 560px; } }
+  </style>
+  <!-- Contención responsive compartida para fórmulas y medios científicos -->
+  <style id="responsive-content-safety">
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video, canvas, iframe { max-width: 100%; }
+    mjx-container[jax="CHTML"][display="true"],
+    .equation-block,
+    .dato-box,
+    p:has(mjx-container) {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767px) {
+      .glosario::after {
+        position: fixed;
+        inset: auto 1rem 4.75rem;
+        width: auto;
+        max-width: none;
+        white-space: normal;
+        transform: none;
+      }
+      mjx-container[jax="CHTML"][display="true"] { padding-bottom: .35rem; }
+      table { max-width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="reading-bar" id="reading-bar"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(6,9,12,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex items-center justify-between h-14 md:h-16">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="../inicio.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors flex items-center gap-1"><span class="iconify" data-icon="lucide:home" data-width="14"></span><span class="hidden sm:inline">Inicio</span></a>
+        <span class="text-nucleo-accent/60">/</span>
+        <a href="introduccion-fisica.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-nucleo-accent/60">/</span>
+        <span class="text-nucleo-accent font-semibold">TORO-10</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative pt-24 pb-12 md:pt-32 md:pb-16 bg-nucleo-black overflow-hidden">
+  <div class="absolute inset-0" style="background: radial-gradient(ellipse 50% 60% at 80% 45%, rgba(96,165,250,0.20) 0%, transparent 65%); pointer-events: none;"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
+    <div class="max-w-4xl">
+      <div class="flex items-center gap-3 mb-5"><div class="accent-line"></div><span class="text-[11px] font-bold uppercase tracking-[0.3em] text-nucleo-accent">Modelo didáctico · Fusión</span></div>
+      <h1 class="font-heading text-4xl md:text-5xl lg:text-6xl font-bold uppercase leading-[1.05] tracking-tight text-white mb-5">TORO-10<br><span class="text-nucleo-accent">un tokamak de escritorio</span></h1>
+      <p class="text-base md:text-xl text-nucleo-silver max-w-2xl leading-relaxed mb-6">¿Cómo se sostiene algo que está a cien millones de grados y no puede tocar nada? Con fuerzas que no se ven. El TORO-10 permite desarmar un tokamak y seguir, partícula por partícula, el truco magnético.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="chip">Modelo 3D</span>
+        <span class="chip">Fuerza de Lorentz</span>
+        <span class="chip">Campos magnéticos</span>
+        <span class="chip">Órbitas</span>
+        <span class="chip">Confinamiento</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16" style="overflow:visible;">
+  <main class="max-w-4xl mx-auto relative">
+
+    <aside class="toc-sidebar" aria-label="Tabla de contenidos">
+      <div class="toc-inner">
+        <div class="toc-title">En esta página</div>
+        <a href="#sec01"><span class="num">01</span> Qué es</a>
+        <a href="#sec02"><span class="num">02</span> Modelo 3D</a>
+        <a href="#sec03"><span class="num">03</span> La fuerza</a>
+        <a href="#sec04"><span class="num">04</span> El confinamiento</a>
+        <a href="#sec05"><span class="num">05</span> La forma</a>
+        <a href="#sec06"><span class="num">06</span> Actividades</a>
+      </div>
+    </aside>
+    <button class="toc-mobile-btn" id="tocMobileBtn" aria-label="Abrir tabla de contenidos"><span class="iconify" data-icon="lucide:list" data-width="20"></span></button>
+    <div class="toc-overlay" id="tocOverlay">
+      <button class="close-toc" id="tocClose" aria-label="Cerrar tabla de contenidos">✕</button>
+      <a href="#sec01" class="toc-mobile-link">01 · Qué es</a>
+      <a href="#sec02" class="toc-mobile-link">02 · Modelo 3D</a>
+      <a href="#sec03" class="toc-mobile-link">03 · La fuerza</a>
+      <a href="#sec04" class="toc-mobile-link">04 · El confinamiento</a>
+      <a href="#sec05" class="toc-mobile-link">05 · La forma</a>
+      <a href="#sec06" class="toc-mobile-link">06 · Actividades</a>
+    </div>
+
+    <section class="reveal mb-16" id="sec01">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">01</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Real, simulado y ficticio</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Un <strong class="text-nucleo-accentLight">tokamak</strong> es una máquina con forma de anillo que encierra plasma con campos magnéticos. El TORO-10 es una maqueta de unos 22 cm: <strong class="text-nucleo-accentLight">no produce fusión</strong>, funciona con 5 V y su plasma es luz de LED. Pero sus bobinas y su cámara respetan la forma y la ubicación de las reales.</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Parte</th><th scope="col">Qué es</th><th scope="col">En un tokamak real</th></tr></thead><tbody><tr><td>Bobinas en D</td><td>Principio real</td><td>Crean el campo toroidal</td></tr><tr><td>Solenoide central</td><td>Principio real</td><td>Induce la corriente del plasma, como un transformador</td></tr><tr><td>Anillos poloidales</td><td>Principio real</td><td>Dan forma y posición al plasma</td></tr><tr><td>Cámara</td><td>Principio real</td><td>Recipiente de vacío</td></tr><tr><td>Plasma</td><td><strong>Simulado</strong> con luz</td><td>Hidrógeno ionizado a más de 100 millones de grados</td></tr><tr><td>Convertidor y cartucho</td><td><strong>Ficticio</strong></td><td>No existen: son un guiño a la ciencia ficción</td></tr><tr><td>Electrónica</td><td>Real, 5 V</td><td>Controla las luces de la maqueta</td></tr></tbody></table></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec02">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">02</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Explorá el TORO-10</h2>
+      </div>
+      <div id="modelo" style="scroll-margin-top:5rem"></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Separá las piezas, hacé un corte y pasá por las cinco vistas. Cada una avisa si lo que muestra está <strong class="text-nucleo-accentLight">calculado</strong> con las leyes de la física o es <strong class="text-nucleo-accentLight">ilustrativo</strong>.</p>
+      <div class="energy3d-shell" id="toroShell">
+        <div class="energy3d-placeholder" id="toroInicio">
+          <img src="../assets/toro10.jpg" alt="TORO-10 visto de frente: base azul, bobinas de cobre en forma de D y anillo de plasma violeta" width="1200" height="1200" loading="lazy" decoding="async">
+          <button type="button" class="energy3d-button" id="toroCargar"><span class="iconify" data-icon="lucide:box" data-width="16"></span>Abrir el modelo 3D</button>
+          <p>Descarga unos 4 MB.</p>
+        </div>
+      </div>
+      <div class="energy3d-actions"><button type="button" class="energy3d-button" id="toroPantalla" hidden><span class="iconify" data-icon="lucide:maximize-2" data-width="14"></span>Pantalla completa</button><a class="energy3d-button" href="modelo3D_toro10/toro10-3d.html" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec03">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">03</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">La fuerza que dobla el camino</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Una partícula con carga \(q\) que se mueve en un campo magnético siente la <strong class="text-nucleo-accentLight">fuerza de Lorentz</strong>.</p>
+      <div class="equation-block"><span class="eq-label">Fuerza magnética sobre una carga</span>\[\vec F = q\,\vec v \times \vec B \qquad\qquad F = |q|\,v\,B\,\sin\theta\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Es perpendicular a la velocidad y al campo. No acelera ni frena: <strong class="text-nucleo-accentLight">sólo cambia la dirección</strong>. El resultado es un círculo, o una hélice si la partícula también avanza a lo largo del campo.</p>
+      <div class="equation-block"><span class="eq-label">Radio de giro y tiempo por vuelta</span>\[r = \frac{m\,v_\perp}{|q|\,B} \qquad\qquad T = \frac{2\pi\,m}{|q|\,B}\]</div>
+      <div class="dato-box"><span class="dato-label">Un protón, en números</span><p>Con 1 T y 10⁶ m/s, un protón gira con un radio de unos 10 mm y da una vuelta cada 65 nanosegundos. El tiempo por vuelta <strong>no depende de la velocidad</strong>. Miralo en <a class="underline" href="#modelo" data-vista="lorentz">Fuerza de Lorentz</a>.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec04">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">04</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Por qué hacen falta dos campos</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Si las líneas de campo se cierran en anillo, la partícula que las sigue no debería escaparse. Es la idea del <strong class="text-nucleo-accentLight">campo toroidal</strong>, el que recorre el anillo a lo largo. Pero tiene una falla: es más intenso del lado de adentro, y esa diferencia hace que las partículas <strong class="text-nucleo-accentLight">deriven</strong> de a poco hacia arriba o hacia abajo, según el signo de su carga.</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La solución es sumar un <strong class="text-nucleo-accentLight">campo poloidal</strong>, que da la vuelta corta. Las líneas se enroscan en hélice, cada partícula pasa por arriba y por abajo, y la deriva se compensa. Comparalo en <a class="underline" href="#modelo" data-vista="confina">Confinamiento</a>: sin campo no queda ninguna, con el toroidal solo se van perdiendo y con los dos se quedan.</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Algunas partículas ni siquiera completan la vuelta. Al acercarse al lado de adentro, donde el campo es más fuerte, rebotan. Vista de perfil, su trayectoria parece una banana, y así se las llama: <strong class="text-nucleo-accentLight">órbitas banana</strong>. Buscá una en <a class="underline" href="#modelo" data-vista="orbitas">Órbitas</a> con un ángulo inicial de 70° o más.</p>
+      <div class="dato-box"><span class="dato-label">Qué deja afuera el modelo</span><p>Usa un campo ideal y partículas que no se influyen. Un plasma real tiene además choques, turbulencia y campos eléctricos propios. Controlarlos es buena parte del desafío de <a class="underline" href="fusion.html#sec06">ITER y los demás experimentos</a>.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec05">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">05</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">¿A qué tokamak se parece?</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Medimos el plasma sobre la malla del modelo, sin cambiarla. Las magnitudes que describen su forma son <strong class="text-nucleo-accentLight">proporciones</strong>, así que se pueden comparar una maqueta de escritorio y una máquina de 30 metros.</p>
+      <div class="equation-block"><span class="eq-label">Relación de aspecto, elongación y triangularidad</span>\[A = \frac{R}{a} \qquad \kappa = \frac{z_{max}-z_{min}}{2a} \qquad \delta = \frac{R - R_{z\,max}}{a}\]</div>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Parámetro</th><th scope="col">TORO-10</th><th scope="col">ITER</th><th scope="col">JET</th><th scope="col">MAST Upgrade</th></tr></thead><tbody><tr><td>Radio mayor, R</td><td>62 mm</td><td>6,2 m</td><td>2,96 m</td><td>0,85 m</td></tr><tr><td>Radio menor horizontal, a</td><td>12 mm</td><td>2,0 m</td><td>1,25 m</td><td>0,65 m</td></tr><tr><td>Relación de aspecto, R/a</td><td><strong>5,17</strong></td><td>3,1</td><td>2,4</td><td>1,3</td></tr><tr><td>Elongación, κ</td><td><strong>2,31</strong></td><td>1,85</td><td>1,68</td><td>hasta 2,5</td></tr><tr><td>Triangularidad, δ</td><td><strong>1,0</strong></td><td>0,49</td><td>0,2 a 0,5</td><td>hasta 0,6</td></tr><tr><td>Volumen del plasma</td><td><strong>380 cm³</strong></td><td>837 m³</td><td>80 a 100 m³</td><td>sin dato confiable</td></tr></tbody></table></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El radio mayor coincide con el de <strong class="text-nucleo-accentLight">ITER a escala 1:100</strong>, y en el conjunto es el más cercano. Pero el anillo del TORO-10 es más fino: a esa escala, el radio menor debería medir 20 mm y mide 12. La elongación se acerca más a la de MAST Upgrade. La triangularidad no se parece a ninguna: el lado interno del plasma es una pared recta y sus puntas quedan justo sobre ella.</p>
+      <div class="dato-box"><span class="dato-label">Cómo leer la tabla</span><p>En el modelo, el plasma es una cáscara hueca que deja pasar la luz. Los 380 cm³ son el volumen que encierra su superficie externa. Los valores de JET y MAST Upgrade cambian de un experimento a otro. Las simulaciones de esta página usan un campo ideal más suave, con elongación 1,8: no reproducen esta forma con exactitud.</p></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4 text-base">Fuentes: <a class="underline" href="https://www-pub.iaea.org/MTCD/Publications/PDF/Newsletters/ITER-NL-9-10.pdf" target="_blank" rel="noopener">OIEA (ITER)</a>, <a class="underline" href="https://www.ipp.mpg.de/16701/jet" target="_blank" rel="noopener">Instituto Max Planck (JET)</a> y <a class="underline" href="https://www-pub.iaea.org/mtcd/meetings/pdfplus/2010/cn180/cn180_papers/icc_p5-06.pdf" target="_blank" rel="noopener">OIEA (MAST Upgrade)</a>.</p>
+    </section>
+
+    <section class="reveal mb-16" id="sec06">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">06</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Para trabajar en clase</h2>
+      </div>
+      <div class="actividad"><h3>Predecí, probá, explicá</h3><p>En la vista Fuerza de Lorentz, antes de mover cada control, anotá qué va a pasar con el radio y con el tiempo por vuelta.</p><ul><li>Duplicar la velocidad.</li><li>Duplicar el campo.</li><li>Cambiar el signo de la carga.</li><li>Llevar el ángulo a 0°.</li></ul><details><summary>Ver una respuesta posible</summary><p>Con el doble de velocidad se duplica el radio y el tiempo no cambia. Con el doble de campo, ambos caen a la mitad. Al cambiar el signo gira al revés. A 0° no hay fuerza y sigue derecho.</p></details></div>
+      <div class="actividad"><h3>La partícula misteriosa</h3><p>En un campo de 2 T, una partícula de carga +2e gira con un período de 65 ns. ¿Cuál es su masa, en unidades de masa atómica? ¿Qué partícula puede ser?</p><details><summary>Ver una respuesta posible</summary><p>m = |q|BT / 2π = (3,2·10⁻¹⁹ × 2 × 65·10⁻⁹) / 6,28 ≈ 6,6·10⁻²⁷ kg, unas 4 u: es una partícula alfa, el helio que produce la fusión.</p></details></div>
+      <div class="actividad"><h3>Expediente: el cartucho</h3><p>El cartucho del TORO-10 es ficticio. Escriban su "ficha técnica" como si fuera real y después el dictamen de un perito que explique qué <a class="underline" href="termodinamica.html#sec05">principio de la termodinámica</a> tendría que violar para no agotarse nunca.</p></div>
+      <div class="actividad"><h3>Con Python</h3><p>El corazón del simulador es el método de Boris, el mismo que usan programas de investigación. Esta versión sigue un protón en un campo uniforme y comprueba el radio.</p><pre class="codigo" tabindex="0" aria-label="Código en Python"><code>from math import pi
+
+q, m = 1.602e-19, 1.661e-27     # carga (C) y masa (kg)
+B = 1.0                         # teslas, a lo largo de z
+x, y, vx, vy = 0.0, 0.0, 1e6, 0.0
+T = 2 * pi * m / (q * B)
+dt = T / 60
+t = q * B / m * dt / 2          # medio giro de este paso
+s = 2 * t / (1 + t * t)
+
+ys = []
+for paso in range(60):
+    ax, ay = vx + vy * t, vy - vx * t
+    vx, vy = vx + ay * s, vy - ax * s
+    x, y = x + vx * dt, y + vy * dt
+    ys.append(y)
+
+print(&quot;radio medido :&quot;, round((max(ys) - min(ys)) / 2 * 1000, 2), &quot;mm&quot;)
+print(&quot;radio teórico:&quot;, round(m * 1e6 / (q * B) * 1000, 2), &quot;mm&quot;)
+print(&quot;rapidez final:&quot;, round((vx**2 + vy**2) ** 0.5), &quot;m/s&quot;)</code></pre></div>
+      <div class="dato-box"><span class="dato-label">Desafío</span><p>Pasen el código a Godot: una esfera, un campo y el mismo método en <code>_physics_process</code>. Con dos controles deslizantes ya tienen un juego: llevar la partícula hasta una meta cambiando sólo el campo.</p></div>
+    </section>
+
+    <div class="reveal mb-10" style="background: rgba(96,165,250,0.04); border: 1px solid rgba(96,165,250,0.15); border-left: 3px solid #60A5FA; padding: 1.5rem 2rem;">
+      <div class="flex items-center gap-2 mb-4"><span class="iconify text-nucleo-accent" data-icon="lucide:lightbulb" data-width="18"></span><h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight">Conceptos Clave</h3></div>
+      <ul class="space-y-2.5" style="list-style: none;">
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>La fuerza magnética <strong>curva</strong> la trayectoria sin cambiar la rapidez.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El radio de giro crece con la masa y la velocidad, y se achica con el campo.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El campo toroidal solo no alcanza: las partículas <strong>derivan</strong>.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>Toroidal y poloidal juntos forman hélices que <strong>confinan</strong> el plasma.</span></li>
+      </ul>
+    </div>
+
+    <div class="reveal mb-10">
+      <h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight mb-4 flex items-center gap-2"><span class="iconify text-nucleo-accent" data-icon="lucide:link" data-width="16"></span>Temas Relacionados</h3>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <a href="fusion.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Fusión nuclear</span><p class="text-sm text-nucleo-silver mt-1">La reacción que se busca lograr</p></a>
+        <a href="aceleradores.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Aceleradores</span><p class="text-sm text-nucleo-silver mt-1">La misma fuerza, usada para guiar haces</p></a>
+        <a href="electricidad-hogar.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Motores eléctricos</span><p class="text-sm text-nucleo-silver mt-1">La misma fuerza, dentro de un cable</p></a>
+      </div>
+    </div>
+
+    <nav class="grid sm:grid-cols-2 gap-4 mb-12 mt-16" aria-label="Página anterior y siguiente">
+      <a href="electricidad-hogar.html" class="sibling-link text-nucleo-silverDark hover:text-white"><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-left" data-width="20"></span><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Anterior</div><div class="font-heading text-lg font-bold text-white">Casa y red eléctrica</div></div></a>
+      <a href="fusion.html" class="sibling-link text-nucleo-silverDark hover:text-white justify-end text-right"><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Siguiente</div><div class="font-heading text-lg font-bold text-white">Fusión nuclear</div></div><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-right" data-width="20"></span></a>
+    </nav>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="relative py-8 bg-nucleo-black border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-6 h-6 bg-nucleo-accent flex items-center justify-center rounded-sm"><span class="iconify text-nucleo-black" data-icon="lucide:orbit" data-width="14"></span></div><span class="font-heading font-bold text-sm tracking-wider text-white uppercase">Energía Nuclear</span><span class="text-[11px] text-nucleo-silverDark ml-2">TORO-10</span></div>
+      <div class="flex items-center gap-6"><a href="../inicio.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Inicio</a><a href="introduccion-fisica.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-[11px] uppercase tracking-wider text-nucleo-silverDark">Prof. Pereyra, Javier</span></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, shell = $('toroShell'), marco = null, URL3D = 'modelo3D_toro10/toro10-3d.html?v=20261224';
+  function abrir(vista) {
+    if (!marco) {
+      marco = document.createElement('iframe'); marco.className = 'energy3d-frame'; marco.title = 'Modelo 3D interactivo del TORO-10'; marco.allow = 'fullscreen';
+      $('toroInicio').hidden = true; shell.appendChild(marco); $('toroPantalla').hidden = !shell.requestFullscreen;
+      marco.src = URL3D + (vista ? '#' + vista : '');
+    } else if (vista) marco.contentWindow.postMessage({ type: 'toro10:vista', vista: vista }, '*');
+  }
+  $('toroCargar').addEventListener('click', function () { abrir(); });
+  $('toroPantalla').addEventListener('click', function () { shell.requestFullscreen(); });
+  document.querySelectorAll('a[data-vista]').forEach(function (a) { a.addEventListener('click', function () { abrir(a.dataset.vista); }); });
+})();
+</script>
+
+<script>
+(function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
+</script>
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.02 });
+  els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
+<script>
+// TOC: mobile toggle
+(function(){
+  var btn = document.getElementById('tocMobileBtn');
+  var overlay = document.getElementById('tocOverlay');
+  var close = document.getElementById('tocClose');
+  if (!btn || !overlay) return;
+  btn.addEventListener('click', function(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; });
+  close.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; });
+  overlay.querySelectorAll('.toc-mobile-link').forEach(function(l){ l.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; }); });
+})();
+// TOC: scroll-based active section
+(function(){
+  var links = document.querySelectorAll('.toc-inner a');
+  if (!links.length) return;
+  var sections = [];
+  links.forEach(function(link){
+    var id = link.getAttribute('href');
+    if (id) { var el = document.querySelector(id); if (el) sections.push({ el: el, link: link }); }
+  });
+  if (!sections.length) return;
+  var current = null;
+  function update(){
+    var top = window.scrollY + 120;
+    var active = sections[0];
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= top) { active = sections[i]; break; }
+    }
+    if (active !== current) {
+      if (current) current.link.classList.remove('active');
+      active.link.classList.add('active');
+      current = active;
+    }
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>
+
