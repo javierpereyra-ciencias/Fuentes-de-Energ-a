@@ -312,11 +312,13 @@ Definida en `tailwind.config` de cada archivo bajo el namespace `nucleo`:
 - `toro10-3d.html`: visor con Three.js y cinco vistas (`#modelo`, `#lorentz`, `#campos`, `#orbitas`, `#confina`). Desde `toro10.html` la vista se cambia con `postMessage {type:'toro10:vista', vista}`.
 - `toro10-fisica.js`: física separada del dibujo. Al tocarla, correr `node tools/probar-toro10.mjs`.
 - `toro10.glb`: modelo original en milímetros con Z hacia arriba. No modificarlo: conservar nombre, silueta y colores. `toro10-sin-conexion.js` es el mismo archivo en base64 y sólo se carga con `file://`; si cambia uno hay que regenerar el otro.
+- Estilo del visor: plano, tipo CAD. Colores originales del GLB sin brillo (`MeshLambertMaterial`, sin tone mapping), aristas oscuras (`EdgesGeometry`, 28°) y luz que acompaña a la cámara. No volver a materiales brillantes ni teñir el plasma, que es naranja.
 - El convertidor y el cartucho son ficticios y el plasma es luz: mantener esos rótulos.
 - Medidas del plasma sobre la malla (superficie externa): R = 62 mm, a = 12 mm, R/a = 5,17, κ = 2,31, δ = 1,0, volumen encerrado ≈ 380 cm³. El campo simulado es un equilibrio ideal con κ = 1,8, no la forma exacta del CAD.
 
 ## Bugs conocidos y corregidos
 
+- **Espera del splash**: ~~antes de la bienvenida aparecía un dibujo provisorio del bundler (círculo con "1 0 1") y el texto "Unpacking...".~~ Reemplazado en `index.html` por un resplandor sobre el mismo fondo; Three.js se pide por adelantado con `modulepreload`. Si se vuelve a exportar el splash, hay que rehacerlo.
 - **Splash en el celular**: ~~en `index.html` el título pisaba el texto.~~ Corregido con una regla `@media (max-width: 720px)` dentro de la plantilla del bundler (el HTML está guardado como cadena JSON): si se vuelve a exportar el splash, hay que agregarla de nuevo.
 - **"Conceptos Clave" y "Temas Relacionados" invisibles**: ~~el `IntersectionObserver` de 15 páginas observaba `section.reveal`, pero esos bloques son `div.reveal` y quedaban en `opacity: 0`.~~ Corregido: usar siempre `querySelectorAll('.reveal')`.
 

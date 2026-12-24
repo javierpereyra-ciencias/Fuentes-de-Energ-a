@@ -298,7 +298,7 @@
       <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Separá las piezas, hacé un corte y pasá por las cinco vistas. Cada una avisa si lo que muestra está <strong class="text-nucleo-accentLight">calculado</strong> con las leyes de la física o es <strong class="text-nucleo-accentLight">ilustrativo</strong>.</p>
       <div class="energy3d-shell" id="toroShell">
         <div class="energy3d-placeholder" id="toroInicio">
-          <img src="../assets/toro10.jpg" alt="TORO-10 visto de frente: base azul, bobinas de cobre en forma de D y anillo de plasma violeta" width="1200" height="1200" loading="lazy" decoding="async">
+          <img src="../assets/toro10.jpg" alt="TORO-10 visto de frente: base azul, bobinas de cobre en forma de D y anillo de plasma naranja" width="1200" height="1200" loading="lazy" decoding="async">
           <button type="button" class="energy3d-button" id="toroCargar"><span class="iconify" data-icon="lucide:box" data-width="16"></span>Abrir el modelo 3D</button>
           <p>Descarga unos 4 MB.</p>
         </div>
@@ -415,7 +415,7 @@ print(&quot;rapidez final:&quot;, round((vx**2 + vy**2) ** 0.5), &quot;m/s&quot;
 
 <script>
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, shell = $('toroShell'), marco = null, URL3D = 'modelo3D_toro10/toro10-3d.html?v=20261224';
+  var $ = function (i) { return document.getElementById(i); }, shell = $('toroShell'), marco = null, URL3D = 'modelo3D_toro10/toro10-3d.html?v=20261224b';
   function abrir(vista) {
     if (!marco) {
       marco = document.createElement('iframe'); marco.className = 'energy3d-frame'; marco.title = 'Modelo 3D interactivo del TORO-10'; marco.allow = 'fullscreen';

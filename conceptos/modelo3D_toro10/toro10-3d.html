@@ -44,7 +44,7 @@
   .tipo { font-size: 11px; color: var(--muted); }
   .tipo.fic { color: #FFB347; font-weight: 700; } .tipo.sim { color: #C9A2FF; }
   .ficha { min-height: 5.9em; }
-  .escena { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #14202c, #06090C 72%); }
+  .escena { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #0B0E12; }
   .escena canvas { display: block; position: absolute; inset: 0; touch-action: none; }
   .sello { position: absolute; z-index: 4; left: 12px; top: 12px; max-width: calc(100% - 24px); padding: 6px 10px; border-radius: 6px; background: rgba(6,9,12,.82); font-size: 11.5px; line-height: 1.4; color: var(--muted); pointer-events: none; }
   .sello b { letter-spacing: .06em; color: var(--ok); } .sello.ilus b { color: #C9A2FF; }
@@ -180,8 +180,7 @@ try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
 catch (e) { fallar('Este navegador no puede mostrar 3D', 'Activá la aceleración gráfica (WebGL) o probá con otro navegador.'); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMapping = THREE.NoToneMapping;      // colores tal cual están en el CAD
 const lienzo = renderer.domElement;
 lienzo.tabIndex = 0;
 lienzo.setAttribute('role', 'img');
@@ -193,9 +192,10 @@ const camara = new THREE.PerspectiveCamera(36, 1, 0.01, 20);
 const mando = new OrbitControls(camara, lienzo);
 mando.enableDamping = !quieto; mando.dampingFactor = 0.08;
 mando.minDistance = 0.12; mando.maxDistance = 2;
-escena.add(new THREE.HemisphereLight(0xdcecff, 0x2a3038, 1.6));
-const sol = new THREE.DirectionalLight(0xffffff, 2.6); sol.position.set(0.5, 1, 0.8); escena.add(sol);
-const relleno = new THREE.DirectionalLight(0x8ab8ff, 1.1); relleno.position.set(-1, 0.3, -0.5); escena.add(relleno);
+// Luz pareja, como en un programa de CAD: la principal acompaña a la cámara
+escena.add(new THREE.HemisphereLight(0xffffff, 0x9aa6b0, 2.1));
+const sol = new THREE.DirectionalLight(0xffffff, 1.7); sol.position.set(-0.5, 0.9, 0.6);
+camara.add(sol, sol.target); sol.target.position.set(0, 0, -1); escena.add(camara);
 
 /* ---------- modelo ---------- */
 async function cargarGLB() {
@@ -234,17 +234,27 @@ for (const nombre of Object.keys(GRUPOS)) {
   for (const hijo of g.children) {
     hijo.traverse((o) => {
       if (!o.isMesh) return;
-      o.material = o.material.clone();
-      const m = o.material, luz = /^(plasma|funda)/.test(hijo.name), led = /^(aro_led|tira)/.test(hijo.name);
-      if (luz) { m.emissive = new THREE.Color(0x8a4fd0); m.emissiveIntensity = /plasma/.test(hijo.name) ? 0.45 : 0.12; m.depthWrite = false; }
-      if (led) { m.emissive = new THREE.Color(0xff9a2e); m.emissiveIntensity = 0.4; }
-      if (m.transparent) m.depthWrite = false;
-      m.clippingPlanes = [plano];
-      piezas.push({ malla: o, m, grupo: nombre, op: m.opacity, em: m.emissiveIntensity, emC: m.emissive.clone(), tr: m.transparent, dw: m.depthWrite });
+      // Acabado mate con el color original. La cámara y las fundas van opacas; el control de transparencia las abre.
+      const m = new THREE.MeshLambertMaterial({ color: o.material.color, side: o.material.side, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      m.clippingPlanes = [plano]; o.material = m;
+      piezas.push({ malla: o, m, grupo: nombre, doble: m.side === THREE.DoubleSide, arista: null });
     });
     hijo.userData.p0 = hijo.position.clone();
     hijo.userData.sep = separacion(nombre, hijo);
   }
+}
+/* Aristas dibujadas, como en el CAD. Se calculan de a poco para no trabar la página. */
+const aristas = new Map();
+function dibujarAristas() {
+  const fin = performance.now() + 14; let p;
+  while (performance.now() < fin && (p = piezas.find((x) => !x.arista))) {
+    const g = p.malla.geometry;
+    if (!aristas.has(g)) aristas.set(g, new THREE.EdgesGeometry(g, 28));
+    p.arista = new THREE.LineSegments(aristas.get(g), new THREE.LineBasicMaterial({ color: 0x0b1015, transparent: true, clippingPlanes: [plano] }));
+    p.arista.raycast = () => {}; p.malla.add(p.arista);
+    p.arista.material.opacity = 0.85 * p.m.opacity * (vista === 'modelo' ? 1 : 0.5);
+  }
+  if (piezas.some((x) => !x.arista)) setTimeout(dibujarAristas, 0); else window.aristasListas = true;
 }
 function separacion(grupo, o) {
   const n = o.name, p = o.position, radial = (d) => { const v = new THREE.Vector3(1, 0, 0).applyQuaternion(o.quaternion); v.z = 0; return v.normalize().multiplyScalar(d); };
@@ -345,18 +355,19 @@ let vista = 'modelo';
 function aspecto() {
   const mod = vista === 'modelo', t = mod ? 1 - $('transp').value / 100 : 1, e = mod ? $('explota').value / 100 : 0;
   modelo.visible = vista !== 'lorentz';
+  const corta = mod && +$('corte').value > 0;
   const visibles = {}; document.querySelectorAll('#piezas input').forEach((c) => { visibles[c.dataset.g] = c.checked; });
   for (const p of piezas) {
     const esLuz = p.grupo === 'grupo_plasma', otra = mod && elegida && elegida !== p.grupo;
-    let op = p.op;
+    let op = 1;
     if (mod) { p.malla.visible = visibles[p.grupo]; if (!esLuz) op *= t; if (otra) op *= 0.18; }
     else { const f = FANTASMA[p.grupo]; p.malla.visible = f !== undefined; op = f || 0; }
     p.m.opacity = op;
-    const tr = p.tr || op < 0.999;
+    const tr = op < 0.999;
     if (p.m.transparent !== tr) { p.m.transparent = tr; p.m.needsUpdate = true; }
-    p.m.depthWrite = tr ? false : p.dw;
-    p.m.side = plano.constant < 0.999 ? THREE.DoubleSide : (p.tr ? THREE.DoubleSide : THREE.FrontSide);
-    p.m.emissive.copy(p.emC); p.m.emissiveIntensity = p.em;
+    p.m.depthWrite = !tr;
+    p.m.side = p.doble || corta ? THREE.DoubleSide : THREE.FrontSide;
+    if (p.arista) p.arista.material.opacity = 0.85 * op * (mod ? 1 : 0.5);
   }
   const c = mod ? +$('corte').value : 0;
   plano.constant = c ? 0.115 - c / 100 * 0.23 + (e * 0.09) * (1 - 2 * c / 100) : 1;
@@ -629,10 +640,11 @@ new ResizeObserver(() => {
 ancho = caja.clientWidth; alto = caja.clientHeight; camara.aspect = ancho / alto || 1; camara.updateProjectionMatrix();
 pausar(pausado); abrir(tabs.some((t) => t.dataset.vista === location.hash.slice(1)) ? location.hash.slice(1) : 'modelo');
 $('aviso').hidden = true; listo = true;
+dibujarAristas();
 
 let antes = performance.now();
 renderer.setAnimationLoop((ahora) => {
-  const dt = Math.min(0.05, (ahora - antes) / 1000) * (lenta ? 0.25 : 1); antes = ahora;
+  const dt = Math.max(0, Math.min(0.05, (ahora - antes) / 1000)) * (lenta ? 0.25 : 1); antes = ahora;
   if (!pausado) { if (vista === 'lorentz') pasoL(dt); else if (vista === 'campos') pasoC(dt); else if (vista === 'orbitas') pasoO(dt); else if (vista === 'confina') pasoK(dt); }
   mando.update(); renderer.render(escena, camara); ubicarEtiquetas();
 });
