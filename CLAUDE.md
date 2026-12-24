@@ -331,6 +331,7 @@ Definida en `tailwind.config` de cada archivo bajo el namespace `nucleo`:
 
 ## Bugs conocidos y corregidos
 
+- **Splash en el celular**: ~~en `index.html` el título pisaba el texto.~~ Corregido con una regla `@media (max-width: 720px)` dentro de la plantilla del bundler (el HTML está guardado como cadena JSON): si se vuelve a exportar el splash, hay que agregarla de nuevo.
 - **"Conceptos Clave" y "Temas Relacionados" invisibles**: ~~el `IntersectionObserver` de 15 páginas observaba `section.reveal`, pero esos bloques son `div.reveal` y quedaban en `opacity: 0`.~~ Corregido: usar siempre `querySelectorAll('.reveal')`.
 
 - **Imágenes que no se veían en el celular (agosto 2026)**: ~~`assets/` pesaba 34,8 MB. Varias páginas cargaban entre 6 y 9 MB de fotos de golpe (`aplicaciones.html` 9,3 MB, `energia-espacial.html` 7,8 MB, `medicina.html` 7,7 MB, `revista/einstein.html` 6,2 MB), con originales de hasta 2888×2166 px mostrados a ~350 px. En escritorio cargaban igual; en un 4G típico tardaban 30–50 s y el celular abandonaba la descarga, así que "algunas imágenes" nunca aparecían.~~ Corregido: `assets/` bajó a 7,6 MB (−78%), ninguna página supera 3 MB. Tres cambios combinados:

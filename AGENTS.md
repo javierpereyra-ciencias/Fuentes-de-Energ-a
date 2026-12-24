@@ -317,6 +317,7 @@ Definida en `tailwind.config` de cada archivo bajo el namespace `nucleo`:
 
 ## Bugs conocidos y corregidos
 
+- **Splash en el celular**: ~~en `index.html` el título pisaba el texto.~~ Corregido con una regla `@media (max-width: 720px)` dentro de la plantilla del bundler (el HTML está guardado como cadena JSON): si se vuelve a exportar el splash, hay que agregarla de nuevo.
 - **"Conceptos Clave" y "Temas Relacionados" invisibles**: ~~el `IntersectionObserver` de 15 páginas observaba `section.reveal`, pero esos bloques son `div.reveal` y quedaban en `opacity: 0`.~~ Corregido: usar siempre `querySelectorAll('.reveal')`.
 
 - **Wrapper flex en cada `sec0X`**: toda `<section class="reveal mb-16" id="sec0X">` debe abrir explícitamente `<div class="flex items-center gap-4 mb-6">` + `<span class="section-num">0X</span>` + `<div class="accent-line"></div>` + `<h2>` + `</div>`. Si se omite el wrapper y se deja un `</div>` huérfano, el navegador auto-anida todo el resto del `<main>` (incluyendo el footer) y los botones del pie se ven deformados/anchos. Síntoma visual: footer roto, no SVG. Auditoría rápida: `grep -n 'id="sec0X"' *.html` y revisar las 5 líneas siguientes.
