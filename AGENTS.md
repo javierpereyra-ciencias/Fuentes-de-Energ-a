@@ -291,7 +291,36 @@ Definida en `tailwind.config` de cada archivo bajo el namespace `nucleo`:
 - Acentos variables según la página (ver tabla arriba)
 - Estados: `warning #FFB300` (alertas), `cyan #00E5FF` (énfasis secundario)
 
+### Introducción a la Física · 4º año (PBA)
+
+`conceptos/introduccion-fisica.html` (cian) es la portada: ordena por los cinco ejes del diseño curricular las páginas nuevas y las que ya existían, y propone un recorrido de 36 semanas. Usa la plantilla completa.
+
+| Página | Accent | Simulador |
+|--------|--------|-----------|
+| `energia-trabajo.html` | `#F97316` | Montaña rusa de energías |
+| `calor.html` | `#F43F5E` | Conducción/convección/radiación y efecto invernadero (modelo de una capa) |
+| `seres-vivos.html` | `#84CC16` | Superficie, volumen y ley de Kleiber |
+| `termodinamica.html` | `#D946EF` | Oficina de patentes y máquina térmica (límite de Carnot) |
+| `electricidad-hogar.html` | `#EAB308` | Calculadora de kWh (el precio lo ingresa el usuario: no fijar uno) |
+| `toro10.html` | `#60A5FA` | Visor 3D del TORO-10 en iframe |
+
+- Prev/next: portada → energía → calor → seres vivos → termodinámica → electricidad en casa → TORO-10 → fusión.
+- Todas cierran con actividades (`.actividad`, respuesta en `<details>`) y un ejemplo en Python sin dependencias. Estilos de los simuladores: `.sim`, `.sim-grid`, `.barra-fila`.
+
+### TORO-10 (`conceptos/modelo3D_toro10/`)
+
+- `toro10-3d.html`: visor con Three.js y cinco vistas (`#modelo`, `#lorentz`, `#campos`, `#orbitas`, `#confina`). Desde `toro10.html` la vista se cambia con `postMessage {type:'toro10:vista', vista}`.
+- `toro10-fisica.js`: física separada del dibujo. Al tocarla, correr `node tools/probar-toro10.mjs`.
+- `toro10.glb`: modelo original en milímetros con Z hacia arriba. No modificarlo: conservar nombre, silueta y colores. `toro10-sin-conexion.js` es el mismo archivo en base64 y sólo se carga con `file://`; si cambia uno hay que regenerar el otro.
+- Estilo del visor: plano, tipo CAD. Colores originales del GLB sin brillo (`MeshLambertMaterial`, sin tone mapping), aristas oscuras (`EdgesGeometry`, 28°) y luz que acompaña a la cámara. No volver a materiales brillantes ni teñir el plasma, que es naranja.
+- El convertidor y el cartucho son ficticios y el plasma es luz: mantener esos rótulos.
+- Medidas del plasma sobre la malla (superficie externa): R = 62 mm, a = 12 mm, R/a = 5,17, κ = 2,31, δ = 1,0, volumen encerrado ≈ 380 cm³. El campo simulado es un equilibrio ideal con κ = 1,8, no la forma exacta del CAD.
+
 ## Bugs conocidos y corregidos
+
+- **Espera del splash**: ~~antes de la bienvenida aparecía un dibujo provisorio del bundler (círculo con "1 0 1") y el texto "Unpacking...".~~ Reemplazado en `index.html` por un resplandor sobre el mismo fondo; Three.js se pide por adelantado con `modulepreload`. Si se vuelve a exportar el splash, hay que rehacerlo.
+- **Splash en el celular**: ~~en `index.html` el título pisaba el texto.~~ Corregido con una regla `@media (max-width: 720px)` dentro de la plantilla del bundler (el HTML está guardado como cadena JSON): si se vuelve a exportar el splash, hay que agregarla de nuevo.
+- **"Conceptos Clave" y "Temas Relacionados" invisibles**: ~~el `IntersectionObserver` de 15 páginas observaba `section.reveal`, pero esos bloques son `div.reveal` y quedaban en `opacity: 0`.~~ Corregido: usar siempre `querySelectorAll('.reveal')`.
 
 - **Wrapper flex en cada `sec0X`**: toda `<section class="reveal mb-16" id="sec0X">` debe abrir explícitamente `<div class="flex items-center gap-4 mb-6">` + `<span class="section-num">0X</span>` + `<div class="accent-line"></div>` + `<h2>` + `</div>`. Si se omite el wrapper y se deja un `</div>` huérfano, el navegador auto-anida todo el resto del `<main>` (incluyendo el footer) y los botones del pie se ven deformados/anchos. Síntoma visual: footer roto, no SVG. Auditoría rápida: `grep -n 'id="sec0X"' *.html` y revisar las 5 líneas siguientes.
 

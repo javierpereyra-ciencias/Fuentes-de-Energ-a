@@ -508,7 +508,7 @@
 <script>
 (function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
 (function(){
-  var els = document.querySelectorAll('section.reveal');
+  var els = document.querySelectorAll('.reveal');
   if (!els.length) return;
   var obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){

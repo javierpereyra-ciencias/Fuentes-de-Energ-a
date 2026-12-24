@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calor y Temperatura | Energía Nuclear</title>
+  <meta name="description" content="Diferencia entre calor y temperatura, conducción, convección y radiación, celdas de combustible y efecto invernadero, con dos simuladores.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Energía Nuclear">
+  <meta property="og:title" content="Calor y Temperatura | Energía Nuclear">
+  <meta property="og:description" content="Diferencia entre calor y temperatura, conducción, convección y radiación, celdas de combustible y efecto invernadero, con dos simuladores.">
+  <meta property="og:image" content="https://fuentes-de-energ-a.vercel.app/assets/generated/hero-laboratorio-nuclear.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js" crossorigin="anonymous" integrity="sha384-GYcZF/Xz4/6ZHVch5eVcYcyWmSCvO3+ffsxF+B9hfRyc3XCkSws7SO5ZSGqHlUNH"></script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" crossorigin="anonymous" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nucleo: {
+              black: '#06090C', dark: '#0B1014', gray: '#141A20', mid: '#1C232A',
+              silver: '#A8B5BD', silverLight: '#C8D4DC', silverDark: '#5A6B72',
+              // Color temático de Calor y temperatura
+              accent: '#F43F5E',
+              accentLight: '#FDA4AF',
+              accentDark: '#BE123C',
+              accentDeep: '#881337',
+              accentDim: 'rgba(244,63,94,0.15)',
+              // Complementarios
+              warm: '#F59E0B', warmLight: '#FCD34D',
+              plasma: '#A855F7', plasmaLight: '#C084FC',
+              cyan: '#00E5FF',
+            }
+          },
+          fontFamily: {
+            heading: ['Playfair Display', 'Georgia', 'serif'],
+            body: ['Cormorant Garamond', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: #F43F5E; color: #06090C; }
+    body { font-family: 'Cormorant Garamond', Georgia, serif; background: #06090C; color: #C8D4DC; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #06090C; }
+    ::-webkit-scrollbar-thumb { background: #F43F5E; border-radius: 3px; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeInUp { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .delay-100 { animation-delay: 100ms; } .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; } .delay-400 { animation-delay: 400ms; }
+
+    .accent-line { width: 60px; height: 3px; background: linear-gradient(90deg, #881337, #F43F5E, #FDA4AF); }
+    .accent-line-thin { width: 30px; height: 2px; background: #F43F5E; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reading-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #F43F5E, #A855F7); width: 0%; transition: width 0.15s ease-out; z-index: 9999; }
+
+    .section-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: rgba(244,63,94, 0.3); line-height: 1; }
+
+    .inline-stat { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.1em 0.4em; background: rgba(244,63,94,0.12); border-bottom: 2px solid #F43F5E; font-family: 'Inter', sans-serif; font-weight: 600; color: #FDA4AF; }
+    .inline-stat .val { font-size: 1.05em; }
+    .inline-stat-warm { background: rgba(245,158,11,0.12); border-bottom-color: #F59E0B; color: #FCD34D; }
+
+    .equation-block {
+      font-family: 'Inter', sans-serif;
+      padding: 1.5rem 2rem;
+      margin: 2rem 0;
+      background: rgba(244,63,94,0.04);
+      border-left: 3px solid #F43F5E;
+      font-size: 1.1rem;
+      color: #FDA4AF;
+      overflow-x: auto;
+    }
+    .equation-block .eq-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #F43F5E; margin-bottom: 0.5rem; }
+
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      line-height: 1.4;
+      color: #C8D4DC;
+      padding: 1rem 0 1rem 1.5rem;
+      border-left: 4px solid #F43F5E;
+      margin: 2.5rem 0;
+    }
+
+    .dato-box {
+      font-family: 'Inter', sans-serif;
+      background: rgba(245, 158, 11, 0.04);
+      border-left: 3px solid #F59E0B;
+      padding: 14px 18px;
+      margin: 24px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #C8D4DC;
+    }
+    .dato-box .dato-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #F59E0B; margin-bottom: 6px; }
+
+    .chip { display: inline-block; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(244,63,94,0.12); color: #FDA4AF; border: 1px solid rgba(244,63,94,0.25); }
+    .chip-warm { background: rgba(245,158,11,0.12); color: #FCD34D; border-color: rgba(245,158,11,0.25); }
+    .chip-plasma { background: rgba(168,85,247,0.12); color: #C084FC; border-color: rgba(168,85,247,0.25); }
+
+    .sibling-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .sibling-link:hover { border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.04); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(244,63,94,0.15); }
+    .sibling-link-fision { border-color: rgba(220,38,38,0.15); }
+    .sibling-link-fision:hover { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.04); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(220,38,38,0.15); }
+
+    .glow-blue { box-shadow: 0 0 40px rgba(244,63,94,0.4), inset 0 0 20px rgba(244,63,94,0.2); }
+    .toc-sidebar { position: absolute; top: 0; right: -230px; width: 180px; }
+    .toc-inner { position: sticky; top: 5rem; }
+    .toc-inner .toc-title { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #5A6B72; margin-bottom: 0.75rem; }
+    .toc-inner a { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0 0.3rem 0.75rem; font-family: 'Inter', sans-serif; font-size: 11px; color: #5A6B72; text-decoration: none; border-left: 2px solid transparent; transition: all 0.2s ease; margin-bottom: 1px; }
+    .toc-inner a:hover { color: #C8D4DC; border-left-color: rgba(244,63,94,0.3); }
+    .toc-inner a.active { color: #FDA4AF; border-left-color: #F43F5E; font-weight: 600; }
+    .toc-inner a .num { font-weight: 700; font-size: 9px; color: #F43F5E; min-width: 1.2rem; }
+    .toc-mobile-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; width: 44px; height: 44px; border-radius: 50%; background: #F43F5E; color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(244,63,94,0.4); border: none; transition: transform 0.2s; }
+    .toc-mobile-btn:hover { transform: scale(1.1); }
+    .toc-overlay { position: fixed; inset: 0; background: rgba(6,9,12,0.96); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+    .toc-overlay.open { display: flex; }
+    .toc-overlay a { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #5A6B72; text-decoration: none; transition: color 0.2s; }
+    .toc-overlay a:hover { color: #FDA4AF; }
+    .toc-overlay .close-toc { position: absolute; top: 2rem; right: 2rem; width: 40px; height: 40px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
+    .toc-overlay .close-toc:hover { background: rgba(244,63,94,0.2); }
+    @media (max-width: 1279px) { .toc-sidebar { display: none; } .toc-mobile-btn { display: flex; } }
+    @media (min-width: 1280px) { .toc-mobile-btn { display: none; } .toc-overlay { display: none !important; } }
+    .glosario { border-bottom: 1px dotted; cursor: help; position: relative; }
+    .glosario::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1C232A; color: #C8D4DC; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 400; padding: 0.35rem 0.6rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 999; }
+    .glosario:hover::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+    @media print { body { background: white; color: black; } }
+  
+    /* Simuladores, actividades y código */
+    .sim { font-family: 'Inter', sans-serif; border: 1px solid rgba(244,63,94,0.35); border-radius: 10px; background: #0B1014; padding: 1.25rem; margin: 1.5rem 0; }
+    .sim h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+    .sim > p { font-size: 14px; line-height: 1.55; color: #A8B5BD; margin-bottom: 1rem; }
+    .sim-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0,1fr); }
+    @media (min-width: 768px) { .sim-grid.dos { grid-template-columns: 260px minmax(0,1fr); } }
+    .sim label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: #E6EEF2; }
+    .sim output { color: #FDA4AF; font-variant-numeric: tabular-nums; text-align: right; }
+    .sim input[type=range] { width: 100%; height: 26px; accent-color: #F43F5E; margin-bottom: .6rem; cursor: pointer; }
+    .sim select, .sim input[type=number] { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: #141A20; color: #E6EEF2; font-size: 14px; margin: .3rem 0 .8rem; }
+    .sim button { min-height: 40px; padding: 8px 14px; border: 1px solid rgba(244,63,94,.5); border-radius: 6px; background: rgba(244,63,94,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sim button:hover { background: rgba(244,63,94,.28); }
+    .sim button[aria-pressed="true"] { background: rgba(244,63,94,.4); }
+    .sim :focus-visible, details summary:focus-visible { outline: 2px solid #FDA4AF; outline-offset: 2px; }
+    .sim canvas, .sim svg { display: block; width: 100%; }
+    .sim .lectura { font-size: 14px; line-height: 1.55; color: #C8D4DC; margin-top: .75rem; min-height: 3.1em; }
+    .barra-fila { display: grid; grid-template-columns: 112px minmax(0,1fr) 92px; gap: 10px; align-items: center; font-size: 13px; color: #C8D4DC; margin-bottom: 8px; }
+    .barra-fila i { display: block; height: 18px; border-radius: 3px; min-width: 2px; }
+    .barra-fila b { text-align: right; font-variant-numeric: tabular-nums; color: #fff; }
+    .tabla { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; color: #C8D4DC; }
+    .tabla th { text-align: left; font-size: 12px; color: #FDA4AF; padding: 8px 10px; border-bottom: 1px solid rgba(244,63,94,.4); }
+    .tabla td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+    .actividad { border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #0B1014; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .actividad h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: .4rem; }
+    .actividad p, .actividad li { font-size: 1.12rem; line-height: 1.55; color: #A8B5BD; }
+    .actividad ol, .actividad ul { margin: .4rem 0 .4rem 1.3rem; list-style: decimal; } .actividad ul { list-style: disc; }
+    .actividad details { margin-top: .6rem; } .actividad summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #FDA4AF; min-height: 28px; }
+    .codigo { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; line-height: 1.55; color: #DCE6EC; background: #10161B; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; white-space: pre; margin: .8rem 0; }
+  </style>
+  <!-- Contención responsive compartida para fórmulas y medios científicos -->
+  <style id="responsive-content-safety">
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video, canvas, iframe { max-width: 100%; }
+    mjx-container[jax="CHTML"][display="true"],
+    .equation-block,
+    .dato-box,
+    p:has(mjx-container) {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767px) {
+      .glosario::after {
+        position: fixed;
+        inset: auto 1rem 4.75rem;
+        width: auto;
+        max-width: none;
+        white-space: normal;
+        transform: none;
+      }
+      mjx-container[jax="CHTML"][display="true"] { padding-bottom: .35rem; }
+      table { max-width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="reading-bar" id="reading-bar"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(6,9,12,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex items-center justify-between h-14 md:h-16">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="../inicio.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors flex items-center gap-1"><span class="iconify" data-icon="lucide:home" data-width="14"></span><span class="hidden sm:inline">Inicio</span></a>
+        <span class="text-nucleo-accent/60">/</span>
+        <a href="introduccion-fisica.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-nucleo-accent/60">/</span>
+        <span class="text-nucleo-accent font-semibold">Calor y temperatura</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative pt-24 pb-12 md:pt-32 md:pb-16 bg-nucleo-black overflow-hidden">
+  <div class="absolute inset-0" style="background: radial-gradient(ellipse 50% 60% at 80% 45%, rgba(244,63,94,0.20) 0%, transparent 65%); pointer-events: none;"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
+    <div class="max-w-4xl">
+      <div class="flex items-center gap-3 mb-5"><div class="accent-line"></div><span class="text-[11px] font-bold uppercase tracking-[0.3em] text-nucleo-accent">Física 4º año · Eje 4</span></div>
+      <h1 class="font-heading text-4xl md:text-5xl lg:text-6xl font-bold uppercase leading-[1.05] tracking-tight text-white mb-5">Calor<br><span class="text-nucleo-accent">y temperatura</span></h1>
+      <p class="text-base md:text-xl text-nucleo-silver max-w-2xl leading-relaxed mb-6">Una chispa de estrellita está a más de 1.000 °C y casi no quema. Una olla de agua a 90 °C te manda al hospital. La diferencia entre temperatura y energía explica por qué.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="chip">Conducción</span>
+        <span class="chip">Convección</span>
+        <span class="chip">Radiación</span>
+        <span class="chip">Efecto invernadero</span>
+        <span class="chip">Dos simuladores</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16" style="overflow:visible;">
+  <main class="max-w-4xl mx-auto relative">
+
+    <aside class="toc-sidebar" aria-label="Tabla de contenidos">
+      <div class="toc-inner">
+        <div class="toc-title">En esta página</div>
+        <a href="#sec01"><span class="num">01</span> Diferencias</a>
+        <a href="#sec02"><span class="num">02</span> Tres caminos</a>
+        <a href="#sec03"><span class="num">03</span> ¿Por dónde se va?</a>
+        <a href="#sec04"><span class="num">04</span> Efecto invernadero</a>
+        <a href="#sec05"><span class="num">05</span> Celdas</a>
+        <a href="#sec06"><span class="num">06</span> Actividades</a>
+      </div>
+    </aside>
+    <button class="toc-mobile-btn" id="tocMobileBtn" aria-label="Abrir tabla de contenidos"><span class="iconify" data-icon="lucide:list" data-width="20"></span></button>
+    <div class="toc-overlay" id="tocOverlay">
+      <button class="close-toc" id="tocClose" aria-label="Cerrar tabla de contenidos">✕</button>
+      <a href="#sec01" class="toc-mobile-link">01 · Diferencias</a>
+      <a href="#sec02" class="toc-mobile-link">02 · Tres caminos</a>
+      <a href="#sec03" class="toc-mobile-link">03 · ¿Por dónde se va?</a>
+      <a href="#sec04" class="toc-mobile-link">04 · Efecto invernadero</a>
+      <a href="#sec05" class="toc-mobile-link">05 · Celdas</a>
+      <a href="#sec06" class="toc-mobile-link">06 · Actividades</a>
+    </div>
+
+    <section class="reveal mb-16" id="sec01">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">01</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">No son lo mismo</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La <strong class="text-nucleo-accentLight">temperatura</strong> está relacionada con la agitación de las partículas de un cuerpo. El <strong class="text-nucleo-accentLight">calor</strong> es energía en tránsito: la que pasa de un cuerpo a otro porque están a distinta temperatura. Un cuerpo no "tiene" calor, tiene <strong class="text-nucleo-accentLight">energía interna</strong>.</p>
+      <div class="equation-block"><span class="eq-label">Calor para cambiar la temperatura</span>\[Q = m\,c\,\Delta T\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El calor específico \(c\) dice cuánta energía hace falta para subir 1 °C a cada kilo. El agua tiene uno de los más altos, 4.180 J/(kg·°C), y por eso el mar suaviza el clima de Mar del Plata.</p>
+      <div class="dato-box"><span class="dato-label">La estrellita y la olla</span><p>La chispa pesa una fracción de miligramo: a pesar de su temperatura guarda muy poca energía. Un litro de agua a 90 °C puede entregarte más de 200.000 J antes de llegar a la temperatura de tu piel.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec02">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">02</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Conducción, convección y radiación</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La energía térmica pasa siempre, por sí sola, de lo más caliente a lo más frío. Tiene tres maneras de hacerlo, y para cada una hay una ley que da la <strong class="text-nucleo-accentLight">potencia</strong> transferida, en watts.</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Mecanismo</th><th scope="col">Cómo ocurre</th><th scope="col">Ley</th><th scope="col">De qué depende</th></tr></thead><tbody><tr><td>Conducción</td><td>De partícula a partícula, sin que la materia viaje</td><td>\(P = k\,A\,\dfrac{\Delta T}{e}\) (Fourier)</td><td>Material, área y espesor</td></tr><tr><td>Convección</td><td>Un fluido se mueve y lleva la energía</td><td>\(P = h\,A\,\Delta T\) (Newton)</td><td>Viento, forma, fluido</td></tr><tr><td>Radiación</td><td>Ondas electromagnéticas, incluso en el vacío</td><td>\(P = \varepsilon\,\sigma\,A\,(T^4 - T_a^4)\) (Stefan-Boltzmann)</td><td>Superficie y temperatura en kelvin</td></tr></tbody></table></div>
+      <div class="dato-box"><span class="dato-label">Por qué el metal parece más frío</span><p>La baranda de metal y la de madera están a la misma temperatura. El metal conduce mejor y te saca energía más rápido. Tu mano no mide temperatura: percibe el ritmo al que pierde calor.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec03">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">03</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Simulador: ¿por dónde se escapa el calor?</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Una placa caliente de 1 m² pierde energía por sus dos caras: por atrás, a través de un aislante, y por adelante, hacia el aire y las paredes. Buscá la combinación que menos pierde.</p>
+      <div class="sim" id="simCalor"><div class="sim-grid dos">
+          <div><label for="caT">Temperatura de la placa <output id="caT-o"></output></label><input type="range" id="caT" min="25" max="300" step="5" value="80"><label for="caA">Temperatura ambiente <output id="caA-o"></output></label><input type="range" id="caA" min="-10" max="40" step="1" value="20">
+            <label for="caMat">Material de atrás</label><select id="caMat"><option value="0.035">Poliestireno expandido</option><option value="0.04">Lana de vidrio</option><option value="0.15" selected>Madera</option><option value="0.7">Ladrillo</option><option value="1">Vidrio</option><option value="50">Acero</option></select>
+            <label for="caE">Espesor <output id="caE-o"></output></label><input type="range" id="caE" min="1" max="20" step="1" value="5"><label for="caV">Aire <output id="caV-o"></output></label><input type="range" id="caV" min="5" max="50" step="5" value="10">
+            <label for="caS">Superficie de adelante</label><select id="caS"><option value="0.95" selected>Pintada, de cualquier color mate (ε = 0,95)</option><option value="0.3">Pintura aluminizada (ε = 0,30)</option><option value="0.05">Aluminio pulido (ε = 0,05)</option></select></div>
+          <div><div class="barra-fila"><span>Conducción</span><i id="caB1" style="background:#FBBF24"></i><b id="caP1"></b></div>
+            <div class="barra-fila"><span>Convección</span><i id="caB2" style="background:#38BDF8"></i><b id="caP2"></b></div>
+            <div class="barra-fila"><span>Radiación</span><i id="caB3" style="background:#F43F5E"></i><b id="caP3"></b></div>
+            <div class="barra-fila"><span>Total</span><span></span><b id="caP4"></b></div><p class="lectura" id="caL" role="status"></p></div>
+        </div></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El cálculo supone que la cara externa del aislante está a la temperatura ambiente, así que la conducción es un valor máximo. Con una lámina fina de acero ese máximo es enorme y, en la práctica, lo limita el aire del otro lado.</p>
+    </section>
+
+    <section class="reveal mb-16" id="sec04">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">04</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">La manta de la Tierra</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El Sol calienta la Tierra con luz visible, que atraviesa la atmósfera. La Tierra, mucho más fría, devuelve energía en <strong class="text-nucleo-accentLight">infrarrojo</strong>. Algunos gases, como el vapor de agua, el dióxido de carbono y el metano, absorben ese infrarrojo y reemiten una parte hacia abajo. Eso es el efecto invernadero.</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Es natural y necesario: sin él, la temperatura media sería de unos 19 °C bajo cero, en vez de los 15 °C que hicieron posible la vida. El problema actual es su <strong class="text-nucleo-accentLight">aumento</strong>: quemar carbón, petróleo y gas agrega dióxido de carbono y refuerza la manta.</p>
+      <div class="sim" id="simInv"><h3>Un planeta con una sola capa de atmósfera</h3><p>Modelo simplificado: una capa que deja pasar la luz del Sol y absorbe una fracción del infrarrojo.</p>
+        <div class="sim-grid dos"><div><label for="inE">Infrarrojo que absorbe <output id="inE-o"></output></label><input type="range" id="inE" min="0" max="100" step="1" value="78"><label for="inA">Luz solar reflejada <output id="inA-o"></output></label><input type="range" id="inA" min="0" max="80" step="1" value="30"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="inT">Tierra</button><button type="button" id="inN">Sin atmósfera</button><button type="button" id="inH">Todo hielo</button></div></div>
+          <div><svg viewBox="0 0 420 220" role="img" aria-label="Flujos de energía entre el Sol, la atmósfera y el suelo">
+            <rect x="0" y="175" width="420" height="45" id="inSuelo" fill="#2563EB"/><rect x="0" y="80" width="420" height="26" id="inAtm" fill="#F43F5E"/>
+            <text x="8" y="98" fill="#fff" font-size="13" font-family="Inter,sans-serif">Atmósfera</text><text x="8" y="203" fill="#fff" font-size="13" font-family="Inter,sans-serif">Suelo</text>
+            <g stroke-linecap="round"><path id="f1" d="M120 8V170" stroke="#FDE047"/><path id="f2" d="M185 170V10" stroke="#FDE047" stroke-dasharray="3 9"/><path id="f3" d="M255 172V10" stroke="#FB923C"/><path id="f4" d="M335 108V170" stroke="#FB923C"/></g>
+            <g fill="#E6EEF2" font-size="12" font-family="Inter,sans-serif"><text x="104" y="24" text-anchor="end">luz solar</text><text x="195" y="60">reflejada</text><text x="265" y="24">infrarrojo que escapa</text><text x="345" y="150">devuelto</text></g></svg>
+            <p class="lectura" id="inL" role="status"></p></div></div></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec05">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">05</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">De la luz y el hidrógeno a la electricidad</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Entender estos intercambios permitió inventar dispositivos que producen electricidad sin quemar nada:</p>
+      <ul class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4 space-y-3" style="list-style:none">
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">Celda fotovoltaica.</strong> La luz arranca electrones de un semiconductor y genera corriente. Las primeras aplicaciones importantes fueron espaciales. Más en <a class="underline" href="energias/solar.html">Energía solar</a>.</li>
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">Celda de combustible.</strong> Combina hidrógeno y oxígeno en dos electrodos separados por un electrolito. Entrega electricidad, calor y agua, y funciona mientras reciba combustible: a diferencia de una pila, no se agota.</li>
+      </ul>
+    </section>
+
+    <section class="reveal mb-16" id="sec06">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">06</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Para trabajar en clase</h2>
+      </div>
+      <div class="actividad"><h3>Cocina solar</h3><p>Con una caja de cartón, papel aluminio, un fondo negro y film transparente, armen una cocina solar. Midan la temperatura cada 5 minutos y grafiquen. Después cambien <strong>una sola</strong> variable y repitan.</p><ul><li>¿Qué parte reduce la conducción? ¿Cuál la convección? ¿Cuál aprovecha la radiación?</li><li>¿Por qué la curva se aplana?</li></ul><details><summary>Ver una respuesta posible</summary><p>El cartón y el aire encerrado frenan la conducción, el film frena la convección, el aluminio concentra la luz y el fondo negro la absorbe. La curva se aplana cuando la potencia que entra iguala a la que se pierde: es el equilibrio térmico. No miren el reflejo del Sol directamente.</p></details></div>
+      <div class="actividad"><h3>El termo, desarmado</h3><p>Un termo tiene doble pared con vacío, superficies espejadas y tapón. Indicá qué mecanismo frena cada parte.</p><details><summary>Ver una respuesta posible</summary><p>El vacío elimina la conducción y la convección entre las paredes. El espejado reduce la radiación, que sí atraviesa el vacío. El tapón corta la convección y la evaporación por la boca.</p></details></div>
+      <div class="actividad"><h3>Con Python</h3><p>La ley de enfriamiento de Newton, paso a paso: un mate cocido en una cocina a 20 °C. Medilo con un termómetro y ajustá <code>k</code> hasta que el modelo coincida con tus datos.</p><pre class="codigo" tabindex="0" aria-label="Código en Python"><code>T, ambiente = 85.0, 20.0    # grados Celsius
+k = 0.03                    # por minuto: depende de la taza
+
+for minuto in range(0, 61):
+    if minuto % 10 == 0:
+        print(f&quot;{minuto:2} min  {T:5.1f} °C  &quot; + &quot;#&quot; * int(T / 2))
+    T = T - k * (T - ambiente)   # pierde más rápido cuanto más caliente está</code></pre></div>
+    </section>
+
+    <div class="reveal mb-10" style="background: rgba(244,63,94,0.04); border: 1px solid rgba(244,63,94,0.15); border-left: 3px solid #F43F5E; padding: 1.5rem 2rem;">
+      <div class="flex items-center gap-2 mb-4"><span class="iconify text-nucleo-accent" data-icon="lucide:lightbulb" data-width="18"></span><h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight">Conceptos Clave</h3></div>
+      <ul class="space-y-2.5" style="list-style: none;">
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El <strong>calor</strong> es energía en tránsito; la <strong>temperatura</strong> se relaciona con la agitación de las partículas.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>Conducción, convección y radiación: tres mecanismos, tres leyes.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>La radiación crece con la <strong>cuarta potencia</strong> de la temperatura absoluta.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El efecto invernadero es natural; el problema es su <strong>aumento</strong>.</span></li>
+      </ul>
+    </div>
+
+    <div class="reveal mb-10">
+      <h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight mb-4 flex items-center gap-2"><span class="iconify text-nucleo-accent" data-icon="lucide:link" data-width="16"></span>Temas Relacionados</h3>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <a href="seres-vivos.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Energía y seres vivos</span><p class="text-sm text-nucleo-silver mt-1">Los mismos mecanismos, en tu cuerpo</p></a>
+        <a href="espectro.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Espectro electromagnético</span><p class="text-sm text-nucleo-silver mt-1">Dónde está el infrarrojo</p></a>
+        <a href="energias.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Otras fuentes de energía</span><p class="text-sm text-nucleo-silver mt-1">Cuánto CO₂ emite cada una</p></a>
+      </div>
+    </div>
+
+    <nav class="grid sm:grid-cols-2 gap-4 mb-12 mt-16" aria-label="Página anterior y siguiente">
+      <a href="energia-trabajo.html" class="sibling-link text-nucleo-silverDark hover:text-white"><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-left" data-width="20"></span><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Anterior</div><div class="font-heading text-lg font-bold text-white">Energía y trabajo</div></div></a>
+      <a href="seres-vivos.html" class="sibling-link text-nucleo-silverDark hover:text-white justify-end text-right"><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Siguiente</div><div class="font-heading text-lg font-bold text-white">Energía y seres vivos</div></div><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-right" data-width="20"></span></a>
+    </nav>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="relative py-8 bg-nucleo-black border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-6 h-6 bg-nucleo-accent flex items-center justify-center rounded-sm"><span class="iconify text-nucleo-black" data-icon="lucide:thermometer" data-width="14"></span></div><span class="font-heading font-bold text-sm tracking-wider text-white uppercase">Energía Nuclear</span><span class="text-[11px] text-nucleo-silverDark ml-2">Calor y temperatura</span></div>
+      <div class="flex items-center gap-6"><a href="../inicio.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Inicio</a><a href="introduccion-fisica.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-[11px] uppercase tracking-wider text-nucleo-silverDark">Prof. Pereyra, Javier</span></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, S = 5.67e-8;
+  function n(v, d) { return v.toLocaleString('es-AR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function calor() {
+    var T = +$('caT').value, A = +$('caA').value, e = +$('caE').value, h = +$('caV').value, d = T - A;
+    var p = [+$('caMat').value * d / (e / 100), h * d, +$('caS').value * S * (Math.pow(T + 273.15, 4) - Math.pow(A + 273.15, 4))];
+    $('caT-o').textContent = T + ' °C'; $('caA-o').textContent = A + ' °C'; $('caE-o').textContent = e + ' cm'; $('caV-o').textContent = h <= 10 ? 'quieto' : h <= 25 ? 'brisa' : 'viento';
+    var max = Math.max.apply(null, p.map(Math.abs)) || 1, tot = p[0] + p[1] + p[2], nom = ['la conducción', 'la convección', 'la radiación'];
+    p.forEach(function (v, i) { $('caB' + (i + 1)).style.width = Math.abs(v) / max * 100 + '%'; $('caP' + (i + 1)).textContent = n(v) + ' W'; });
+    $('caP4').textContent = n(tot) + ' W';
+    var k = p.indexOf(Math.max.apply(null, p));
+    $('caL').textContent = d <= 0 ? 'La placa está más fría que el ambiente: ahora la energía entra en vez de salir.' : 'Domina ' + nom[k] + ', con el ' + n(p[k] / tot * 100) + ' % de la pérdida.';
+  }
+  ['caT', 'caA', 'caMat', 'caE', 'caV', 'caS'].forEach(function (i) { $(i).addEventListener('input', calor); }); calor();
+  function inv() {
+    var e = $('inE').value / 100, a = $('inA').value / 100, sol = 1361 / 4, T = Math.pow(sol * (1 - a) / (S * (1 - e / 2)), 0.25), sup = S * Math.pow(T, 4), baja = e / 2 * sup, c = T - 273.15;
+    $('inE-o').textContent = Math.round(e * 100) + ' %'; $('inA-o').textContent = Math.round(a * 100) + ' %';
+    [['f1', sol], ['f2', sol * a], ['f3', sup * (1 - e / 2)], ['f4', baja]].forEach(function (f) { $(f[0]).setAttribute('stroke-width', Math.max(f[1] / 16, 0)); });
+    $('inAtm').setAttribute('fill-opacity', 0.08 + e * 0.6); $('inSuelo').setAttribute('fill', c < -5 ? '#7DD3FC' : c < 25 ? '#2563EB' : '#DC2626');
+    $('inL').textContent = 'Temperatura media del suelo: ' + n(c, 0) + ' °C. La atmósfera devuelve ' + n(baja) + ' W por metro cuadrado.';
+  }
+  function fijar(e, a) { $('inE').value = e; $('inA').value = a; inv(); }
+  ['inE', 'inA'].forEach(function (i) { $(i).addEventListener('input', inv); });
+  $('inT').onclick = function () { fijar(78, 30); }; $('inN').onclick = function () { fijar(0, 30); }; $('inH').onclick = function () { fijar(78, 60); }; inv();
+})();
+</script>
+
+<script>
+(function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
+</script>
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.02 });
+  els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
+<script>
+// TOC: mobile toggle
+(function(){
+  var btn = document.getElementById('tocMobileBtn');
+  var overlay = document.getElementById('tocOverlay');
+  var close = document.getElementById('tocClose');
+  if (!btn || !overlay) return;
+  btn.addEventListener('click', function(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; });
+  close.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; });
+  overlay.querySelectorAll('.toc-mobile-link').forEach(function(l){ l.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; }); });
+})();
+// TOC: scroll-based active section
+(function(){
+  var links = document.querySelectorAll('.toc-inner a');
+  if (!links.length) return;
+  var sections = [];
+  links.forEach(function(link){
+    var id = link.getAttribute('href');
+    if (id) { var el = document.querySelector(id); if (el) sections.push({ el: el, link: link }); }
+  });
+  if (!sections.length) return;
+  var current = null;
+  function update(){
+    var top = window.scrollY + 120;
+    var active = sections[0];
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= top) { active = sections[i]; break; }
+    }
+    if (active !== current) {
+      if (current) current.link.classList.remove('active');
+      active.link.classList.add('active');
+      current = active;
+    }
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>
+

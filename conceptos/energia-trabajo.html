@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energía, Trabajo y Potencia | Energía Nuclear</title>
+  <meta name="description" content="Energía cinética, potencial y elástica, trabajo mecánico, potencia y unidades: la energía en el mundo cotidiano, con una montaña rusa interactiva.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Energía Nuclear">
+  <meta property="og:title" content="Energía, Trabajo y Potencia | Energía Nuclear">
+  <meta property="og:description" content="Energía cinética, potencial y elástica, trabajo mecánico, potencia y unidades: la energía en el mundo cotidiano, con una montaña rusa interactiva.">
+  <meta property="og:image" content="https://fuentes-de-energ-a.vercel.app/assets/generated/hero-laboratorio-nuclear.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js" crossorigin="anonymous" integrity="sha384-GYcZF/Xz4/6ZHVch5eVcYcyWmSCvO3+ffsxF+B9hfRyc3XCkSws7SO5ZSGqHlUNH"></script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" crossorigin="anonymous" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nucleo: {
+              black: '#06090C', dark: '#0B1014', gray: '#141A20', mid: '#1C232A',
+              silver: '#A8B5BD', silverLight: '#C8D4DC', silverDark: '#5A6B72',
+              // Color temático de Energía y trabajo
+              accent: '#F97316',
+              accentLight: '#FDBA74',
+              accentDark: '#C2410C',
+              accentDeep: '#7C2D12',
+              accentDim: 'rgba(249,115,22,0.15)',
+              // Complementarios
+              warm: '#F59E0B', warmLight: '#FCD34D',
+              plasma: '#A855F7', plasmaLight: '#C084FC',
+              cyan: '#00E5FF',
+            }
+          },
+          fontFamily: {
+            heading: ['Playfair Display', 'Georgia', 'serif'],
+            body: ['Cormorant Garamond', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: #F97316; color: #06090C; }
+    body { font-family: 'Cormorant Garamond', Georgia, serif; background: #06090C; color: #C8D4DC; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #06090C; }
+    ::-webkit-scrollbar-thumb { background: #F97316; border-radius: 3px; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeInUp { animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .delay-100 { animation-delay: 100ms; } .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; } .delay-400 { animation-delay: 400ms; }
+
+    .accent-line { width: 60px; height: 3px; background: linear-gradient(90deg, #7C2D12, #F97316, #FDBA74); }
+    .accent-line-thin { width: 30px; height: 2px; background: #F97316; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reading-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #F97316, #A855F7); width: 0%; transition: width 0.15s ease-out; z-index: 9999; }
+
+    .section-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: rgba(249,115,22, 0.3); line-height: 1; }
+
+    .inline-stat { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.1em 0.4em; background: rgba(249,115,22,0.12); border-bottom: 2px solid #F97316; font-family: 'Inter', sans-serif; font-weight: 600; color: #FDBA74; }
+    .inline-stat .val { font-size: 1.05em; }
+    .inline-stat-warm { background: rgba(245,158,11,0.12); border-bottom-color: #F59E0B; color: #FCD34D; }
+
+    .equation-block {
+      font-family: 'Inter', sans-serif;
+      padding: 1.5rem 2rem;
+      margin: 2rem 0;
+      background: rgba(249,115,22,0.04);
+      border-left: 3px solid #F97316;
+      font-size: 1.1rem;
+      color: #FDBA74;
+      overflow-x: auto;
+    }
+    .equation-block .eq-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #F97316; margin-bottom: 0.5rem; }
+
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      line-height: 1.4;
+      color: #C8D4DC;
+      padding: 1rem 0 1rem 1.5rem;
+      border-left: 4px solid #F97316;
+      margin: 2.5rem 0;
+    }
+
+    .dato-box {
+      font-family: 'Inter', sans-serif;
+      background: rgba(245, 158, 11, 0.04);
+      border-left: 3px solid #F59E0B;
+      padding: 14px 18px;
+      margin: 24px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #C8D4DC;
+    }
+    .dato-box .dato-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #F59E0B; margin-bottom: 6px; }
+
+    .chip { display: inline-block; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(249,115,22,0.12); color: #FDBA74; border: 1px solid rgba(249,115,22,0.25); }
+    .chip-warm { background: rgba(245,158,11,0.12); color: #FCD34D; border-color: rgba(245,158,11,0.25); }
+    .chip-plasma { background: rgba(168,85,247,0.12); color: #C084FC; border-color: rgba(168,85,247,0.25); }
+
+    .sibling-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .sibling-link:hover { border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.04); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(249,115,22,0.15); }
+    .sibling-link-fision { border-color: rgba(220,38,38,0.15); }
+    .sibling-link-fision:hover { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.04); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(220,38,38,0.15); }
+
+    .glow-blue { box-shadow: 0 0 40px rgba(249,115,22,0.4), inset 0 0 20px rgba(249,115,22,0.2); }
+    .toc-sidebar { position: absolute; top: 0; right: -230px; width: 180px; }
+    .toc-inner { position: sticky; top: 5rem; }
+    .toc-inner .toc-title { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #5A6B72; margin-bottom: 0.75rem; }
+    .toc-inner a { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0 0.3rem 0.75rem; font-family: 'Inter', sans-serif; font-size: 11px; color: #5A6B72; text-decoration: none; border-left: 2px solid transparent; transition: all 0.2s ease; margin-bottom: 1px; }
+    .toc-inner a:hover { color: #C8D4DC; border-left-color: rgba(249,115,22,0.3); }
+    .toc-inner a.active { color: #FDBA74; border-left-color: #F97316; font-weight: 600; }
+    .toc-inner a .num { font-weight: 700; font-size: 9px; color: #F97316; min-width: 1.2rem; }
+    .toc-mobile-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; width: 44px; height: 44px; border-radius: 50%; background: #F97316; color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 20px rgba(249,115,22,0.4); border: none; transition: transform 0.2s; }
+    .toc-mobile-btn:hover { transform: scale(1.1); }
+    .toc-overlay { position: fixed; inset: 0; background: rgba(6,9,12,0.96); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+    .toc-overlay.open { display: flex; }
+    .toc-overlay a { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #5A6B72; text-decoration: none; transition: color 0.2s; }
+    .toc-overlay a:hover { color: #FDBA74; }
+    .toc-overlay .close-toc { position: absolute; top: 2rem; right: 2rem; width: 40px; height: 40px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
+    .toc-overlay .close-toc:hover { background: rgba(249,115,22,0.2); }
+    @media (max-width: 1279px) { .toc-sidebar { display: none; } .toc-mobile-btn { display: flex; } }
+    @media (min-width: 1280px) { .toc-mobile-btn { display: none; } .toc-overlay { display: none !important; } }
+    .glosario { border-bottom: 1px dotted; cursor: help; position: relative; }
+    .glosario::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1C232A; color: #C8D4DC; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 400; padding: 0.35rem 0.6rem; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 999; }
+    .glosario:hover::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+    @media print { body { background: white; color: black; } }
+  
+    /* Simuladores, actividades y código */
+    .sim { font-family: 'Inter', sans-serif; border: 1px solid rgba(249,115,22,0.35); border-radius: 10px; background: #0B1014; padding: 1.25rem; margin: 1.5rem 0; }
+    .sim h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: .35rem; }
+    .sim > p { font-size: 14px; line-height: 1.55; color: #A8B5BD; margin-bottom: 1rem; }
+    .sim-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0,1fr); }
+    @media (min-width: 768px) { .sim-grid.dos { grid-template-columns: 260px minmax(0,1fr); } }
+    .sim label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: #E6EEF2; }
+    .sim output { color: #FDBA74; font-variant-numeric: tabular-nums; text-align: right; }
+    .sim input[type=range] { width: 100%; height: 26px; accent-color: #F97316; margin-bottom: .6rem; cursor: pointer; }
+    .sim select, .sim input[type=number] { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: #141A20; color: #E6EEF2; font-size: 14px; margin: .3rem 0 .8rem; }
+    .sim button { min-height: 40px; padding: 8px 14px; border: 1px solid rgba(249,115,22,.5); border-radius: 6px; background: rgba(249,115,22,.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sim button:hover { background: rgba(249,115,22,.28); }
+    .sim button[aria-pressed="true"] { background: rgba(249,115,22,.4); }
+    .sim :focus-visible, details summary:focus-visible { outline: 2px solid #FDBA74; outline-offset: 2px; }
+    .sim canvas, .sim svg { display: block; width: 100%; }
+    .sim .lectura { font-size: 14px; line-height: 1.55; color: #C8D4DC; margin-top: .75rem; min-height: 3.1em; }
+    .barra-fila { display: grid; grid-template-columns: 112px minmax(0,1fr) 92px; gap: 10px; align-items: center; font-size: 13px; color: #C8D4DC; margin-bottom: 8px; }
+    .barra-fila i { display: block; height: 18px; border-radius: 3px; min-width: 2px; }
+    .barra-fila b { text-align: right; font-variant-numeric: tabular-nums; color: #fff; }
+    .tabla { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 14px; color: #C8D4DC; }
+    .tabla th { text-align: left; font-size: 12px; color: #FDBA74; padding: 8px 10px; border-bottom: 1px solid rgba(249,115,22,.4); }
+    .tabla td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+    .actividad { border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #0B1014; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .actividad h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: .4rem; }
+    .actividad p, .actividad li { font-size: 1.12rem; line-height: 1.55; color: #A8B5BD; }
+    .actividad ol, .actividad ul { margin: .4rem 0 .4rem 1.3rem; list-style: decimal; } .actividad ul { list-style: disc; }
+    .actividad details { margin-top: .6rem; } .actividad summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #FDBA74; min-height: 28px; }
+    .codigo { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; line-height: 1.55; color: #DCE6EC; background: #10161B; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; white-space: pre; margin: .8rem 0; }
+  </style>
+  <!-- Contención responsive compartida para fórmulas y medios científicos -->
+  <style id="responsive-content-safety">
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video, canvas, iframe { max-width: 100%; }
+    mjx-container[jax="CHTML"][display="true"],
+    .equation-block,
+    .dato-box,
+    p:has(mjx-container) {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767px) {
+      .glosario::after {
+        position: fixed;
+        inset: auto 1rem 4.75rem;
+        width: auto;
+        max-width: none;
+        white-space: normal;
+        transform: none;
+      }
+      mjx-container[jax="CHTML"][display="true"] { padding-bottom: .35rem; }
+      table { max-width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="reading-bar" id="reading-bar"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(6,9,12,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex items-center justify-between h-14 md:h-16">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="../inicio.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors flex items-center gap-1"><span class="iconify" data-icon="lucide:home" data-width="14"></span><span class="hidden sm:inline">Inicio</span></a>
+        <span class="text-nucleo-accent/60">/</span>
+        <a href="introduccion-fisica.html" class="text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-nucleo-accent/60">/</span>
+        <span class="text-nucleo-accent font-semibold">Energía y trabajo</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative pt-24 pb-12 md:pt-32 md:pb-16 bg-nucleo-black overflow-hidden">
+  <div class="absolute inset-0" style="background: radial-gradient(ellipse 50% 60% at 80% 45%, rgba(249,115,22,0.20) 0%, transparent 65%); pointer-events: none;"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
+    <div class="max-w-4xl">
+      <div class="flex items-center gap-3 mb-5"><div class="accent-line"></div><span class="text-[11px] font-bold uppercase tracking-[0.3em] text-nucleo-accent">Física 4º año · Eje 1</span></div>
+      <h1 class="font-heading text-4xl md:text-5xl lg:text-6xl font-bold uppercase leading-[1.05] tracking-tight text-white mb-5">Energía,<br><span class="text-nucleo-accent">trabajo y potencia</span></h1>
+      <p class="text-base md:text-xl text-nucleo-silver max-w-2xl leading-relaxed mb-6">Nadie vio nunca la energía. Vemos cosas que se mueven, se calientan, se estiran o se encienden, y descubrimos que detrás de todos esos cambios hay una cantidad que se puede contar.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="chip">Cinética y potencial</span>
+        <span class="chip">Trabajo</span>
+        <span class="chip">Joule, caloría y kWh</span>
+        <span class="chip">Potencia</span>
+        <span class="chip">Simulador</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16" style="overflow:visible;">
+  <main class="max-w-4xl mx-auto relative">
+
+    <aside class="toc-sidebar" aria-label="Tabla de contenidos">
+      <div class="toc-inner">
+        <div class="toc-title">En esta página</div>
+        <a href="#sec01"><span class="num">01</span> Qué es la energía</a>
+        <a href="#sec02"><span class="num">02</span> Las formas</a>
+        <a href="#sec03"><span class="num">03</span> El trabajo</a>
+        <a href="#sec04"><span class="num">04</span> Unidades</a>
+        <a href="#sec05"><span class="num">05</span> Montaña rusa</a>
+        <a href="#sec06"><span class="num">06</span> Actividades</a>
+      </div>
+    </aside>
+    <button class="toc-mobile-btn" id="tocMobileBtn" aria-label="Abrir tabla de contenidos"><span class="iconify" data-icon="lucide:list" data-width="20"></span></button>
+    <div class="toc-overlay" id="tocOverlay">
+      <button class="close-toc" id="tocClose" aria-label="Cerrar tabla de contenidos">✕</button>
+      <a href="#sec01" class="toc-mobile-link">01 · Qué es la energía</a>
+      <a href="#sec02" class="toc-mobile-link">02 · Las formas</a>
+      <a href="#sec03" class="toc-mobile-link">03 · El trabajo</a>
+      <a href="#sec04" class="toc-mobile-link">04 · Unidades</a>
+      <a href="#sec05" class="toc-mobile-link">05 · Montaña rusa</a>
+      <a href="#sec06" class="toc-mobile-link">06 · Actividades</a>
+    </div>
+
+    <section class="reveal mb-16" id="sec01">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">01</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">¿De qué hablamos cuando decimos energía?</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Definir la energía es tan difícil como definir un número. Nadie empieza a contar por una definición: aprendemos a usar los números y, usándolos, los entendemos. Con la energía pasa lo mismo. La reconocemos por <strong class="text-nucleo-accentLight">cuatro propiedades</strong>:</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Propiedad</th><th scope="col">Qué significa</th><th scope="col">Un ejemplo</th></tr></thead><tbody><tr><td>Se transforma</td><td>Cambia de forma dentro de un sistema</td><td>Una pila: de química a eléctrica</td></tr><tr><td>Se transfiere</td><td>Pasa de un sistema a otro, como trabajo o como calor</td><td>La hornalla calienta la pava</td></tr><tr><td>Se conserva</td><td>La cantidad total no cambia</td><td>Lo que pierde la pava lo gana la cocina</td></tr><tr><td>Se degrada</td><td>Sigue estando, pero cada vez sirve para menos</td><td>El calor de los frenos no vuelve a mover el auto</td></tr></tbody></table></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Para usarla hay que elegir primero un <strong class="text-nucleo-accentLight">sistema</strong>: la parte del mundo que miramos. Todo lo demás es el entorno. Un globo inflado que se deja en un rincón parece quieto, pero al día siguiente está más chico. Intercambió aire y calor con el entorno, muy de a poco, hasta acercarse al equilibrio.</p>
+    </section>
+
+    <section class="reveal mb-16" id="sec02">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">02</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Tres energías que se pueden calcular</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La <strong class="text-nucleo-accentLight">energía cinética</strong> es la del movimiento. Depende de la masa y del cuadrado de la velocidad: al doble de velocidad, cuatro veces más energía.</p>
+      <div class="equation-block"><span class="eq-label">Energía cinética</span>\[E_c = \tfrac{1}{2}\,m\,v^2\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La <strong class="text-nucleo-accentLight">energía potencial gravitatoria</strong> es la que se guarda al subir algo. La <strong class="text-nucleo-accentLight">elástica</strong> es la que se guarda al estirar o comprimir un resorte de constante \(k\).</p>
+      <div class="equation-block"><span class="eq-label">Energía potencial</span>\[E_p = m\,g\,h \qquad\qquad E_e = \tfrac{1}{2}\,k\,x^2\]</div>
+      <div class="dato-box"><span class="dato-label">Un auto que frena</span><p>Un auto de 1.000 kg a 60 km/h (16,7 m/s) tiene unos 139 kJ. A 120 km/h tiene 556 kJ: cuatro veces más. Con la misma fuerza de frenado necesita cuatro veces más distancia para detenerse.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec03">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">03</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Trabajo: energía en tránsito</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Cuando una fuerza desplaza algo, transfiere energía. Esa energía transferida se llama <strong class="text-nucleo-accentLight">trabajo</strong>.</p>
+      <div class="equation-block"><span class="eq-label">Trabajo de una fuerza constante</span>\[W = F\,d\,\cos\theta \qquad\qquad \Delta E = W\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">El signo importa. El cable que sube un ascensor hace trabajo <strong class="text-nucleo-accentLight">positivo</strong>: le entrega energía. El pavimento que frena un auto hace trabajo <strong class="text-nucleo-accentLight">negativo</strong>: le quita energía cinética, que termina como calor en frenos, cubiertas y asfalto. Y si la fuerza es perpendicular al movimiento, el trabajo es cero.</p>
+      <div class="dato-box"><span class="dato-label">Un caso extremo</span><p>La fuerza magnética sobre una carga es siempre perpendicular a su velocidad. Por eso puede hacerla girar sin cambiarle la rapidez. Es la idea que mantiene al plasma dentro de un <a href="toro10.html" class="underline">tokamak como el TORO-10</a>.</p></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec04">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">04</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Cuánta energía y qué tan rápido</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La unidad internacional es el <strong class="text-nucleo-accentLight">joule</strong> (J): más o menos lo que cuesta levantar una manzana un metro. En la vida diaria aparecen otras.</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Unidad</th><th scope="col">Equivale a</th><th scope="col">Dónde la ves</th></tr></thead><tbody><tr><td>1 caloría (cal)</td><td>4,18 J</td><td>Calentar 1 g de agua 1 °C</td></tr><tr><td>1 kilocaloría (kcal)</td><td>4.184 J</td><td>Etiquetas de alimentos</td></tr><tr><td>1 kilowatt-hora (kWh)</td><td>3.600.000 J</td><td>Factura de luz</td></tr><tr><td>1 m³ de gas natural</td><td>unas 9.300 kcal</td><td>Factura de gas</td></tr><tr><td>1 electronvolt (eV)</td><td>1,6 · 10⁻¹⁹ J</td><td>Átomos y núcleos</td></tr></tbody></table></div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">La <strong class="text-nucleo-accentLight">potencia</strong> dice a qué ritmo se transfiere esa energía. Se mide en watts: 1 W es 1 J por segundo.</p>
+      <div class="equation-block"><span class="eq-label">Potencia</span>\[P = \frac{\Delta E}{\Delta t}\]</div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Por eso una estufa no "tiene" 3.000 calorías: entrega 3.000 kcal <strong class="text-nucleo-accentLight">por hora</strong>, unos 3.500 W. Las unidades cuentan la mitad de la historia.</p>
+      <div class="overflow-x-auto my-6"><table class="tabla"><thead><tr><th scope="col">Proceso</th><th scope="col">Energía aproximada</th></tr></thead><tbody><tr><td>Fisión de un núcleo de U-235</td><td>200 MeV = 3,2 · 10⁻¹¹ J</td></tr><tr><td>Levantar una manzana 1 m</td><td>1 J</td></tr><tr><td>Un alfajor (200 kcal)</td><td>8 · 10⁵ J</td></tr><tr><td>Un kWh</td><td>3,6 · 10⁶ J</td></tr><tr><td>Quemar 1 m³ de gas</td><td>4 · 10⁷ J</td></tr><tr><td>Fisionar 1 g de U-235</td><td>8 · 10¹⁰ J</td></tr></tbody></table></div>
+    </section>
+
+    <section class="reveal mb-16" id="sec05">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">05</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Simulador: la montaña rusa de las energías</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Soltá el carrito y mirá las barras. La altura se convierte en velocidad y la velocidad en altura. Con rozamiento, una parte se va como energía térmica y no vuelve.</p>
+      <div class="sim" id="simMontana">
+        <canvas id="mrLienzo" style="height:270px" role="img" aria-label="Carrito en una montaña rusa con tres valles"></canvas>
+        <div class="sim-grid dos" style="margin-top:1rem">
+          <div><label for="mrH">Altura inicial <output id="mrH-o"></output></label><input type="range" id="mrH" min="4" max="20" step="0.5" value="16"><label for="mrM">Masa del carrito <output id="mrM-o"></output></label><input type="range" id="mrM" min="100" max="800" step="50" value="400"><label for="mrR">Rozamiento <output id="mrR-o"></output></label><input type="range" id="mrR" min="0" max="0.12" step="0.01" value="0.02">
+            <div style="display:flex;gap:8px"><button type="button" id="mrSoltar">Soltar</button><button type="button" id="mrPausa">Pausa</button></div></div>
+          <div>
+            <div class="barra-fila"><span>Potencial</span><i id="mrBp" style="background:#60A5FA"></i><b id="mrTp"></b></div>
+            <div class="barra-fila"><span>Cinética</span><i id="mrBc" style="background:#F97316"></i><b id="mrTc"></b></div>
+            <div class="barra-fila"><span>Térmica</span><i id="mrBt" style="background:#F87171"></i><b id="mrTt"></b></div>
+            <div class="barra-fila"><span>Total</span><i id="mrBs" style="background:#C8D4DC"></i><b id="mrTs"></b></div>
+            <p class="lectura" id="mrL" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal mb-16" id="sec06">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">06</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Para trabajar en clase</h2>
+      </div>
+      <div class="actividad"><h3>Predecí antes de mover</h3><p>Sin tocar el simulador: si duplicás la masa del carrito, ¿pasa las mismas lomas? ¿Va más rápido en el valle? Escribí tu predicción y después comprobala.</p><details><summary>Ver una respuesta posible</summary><p>Pasa las mismas lomas con la misma velocidad. La masa aparece en todas las energías y se simplifica: v = √(2gh). Lo que sí se duplica es la cantidad de energía, y con ella la que se degrada.</p></details></div>
+      <div class="actividad"><h3>¿Cuántos fideos calienta una estufa?</h3><p>Una estufa entrega 3.000 kcal/h. Buscá en un paquete de fideos cuántas kilocalorías aportan 100 g y calculá qué masa de fideos "contiene" lo que la estufa entrega en una hora.</p><details><summary>Ver una respuesta posible</summary><p>Con unas 350 kcal cada 100 g, hacen falta cerca de 860 g de fideos. Una persona come alrededor de 2.000 kcal en todo un día: menos que una hora de estufa.</p></details></div>
+      <div class="actividad"><h3>Caso policial: la frenada</h3><p>En una calle con máxima de 60 km/h quedó una huella de frenado de 36 m. El coeficiente de rozamiento con el asfalto seco es 0,7. ¿El conductor dice la verdad si declara que iba a 55 km/h?</p><details><summary>Ver una respuesta posible</summary><p>El trabajo del rozamiento quitó toda la energía cinética: ½mv² = μmgd, entonces v = √(2 · 0,7 · 9,8 · 36) ≈ 22 m/s, unos 80 km/h. La declaración no coincide con la huella.</p></details></div>
+      <div class="actividad"><h3>Con Python</h3><p>El mismo peritaje, para distintas huellas. Cambiá <code>mu</code> por 0,4 y averiguá qué pasa con lluvia.</p><pre class="codigo" tabindex="0" aria-label="Código en Python"><code>from math import sqrt
+
+mu = 0.7      # rozamiento con asfalto seco
+g = 9.8       # m/s2
+
+for huella in range(5, 61, 5):            # metros
+    v = sqrt(2 * mu * g * huella)         # m/s
+    print(f&quot;{huella:3} m  -&gt;  {v * 3.6:5.0f} km/h&quot;)</code></pre></div>
+    </section>
+
+    <div class="reveal mb-10" style="background: rgba(249,115,22,0.04); border: 1px solid rgba(249,115,22,0.15); border-left: 3px solid #F97316; padding: 1.5rem 2rem;">
+      <div class="flex items-center gap-2 mb-4"><span class="iconify text-nucleo-accent" data-icon="lucide:lightbulb" data-width="18"></span><h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight">Conceptos Clave</h3></div>
+      <ul class="space-y-2.5" style="list-style: none;">
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>La energía <strong>se transforma, se transfiere, se conserva y se degrada</strong>.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>La energía cinética crece con el <strong>cuadrado</strong> de la velocidad.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>El trabajo es energía transferida por una fuerza, y tiene <strong>signo</strong>.</span></li>
+        <li class="flex items-start gap-2 text-base text-nucleo-silver"><span class="text-nucleo-accent mt-0.5 text-sm">✦</span><span>La potencia mide el <strong>ritmo</strong>: 1 W = 1 J/s. El kWh es energía, no potencia.</span></li>
+      </ul>
+    </div>
+
+    <div class="reveal mb-10">
+      <h3 class="font-heading text-lg font-bold text-white uppercase tracking-tight mb-4 flex items-center gap-2"><span class="iconify text-nucleo-accent" data-icon="lucide:link" data-width="16"></span>Temas Relacionados</h3>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <a href="termodinamica.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Termodinámica</span><p class="text-sm text-nucleo-silver mt-1">Por qué la energía se degrada</p></a>
+        <a href="energias/hidroelectrica.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Hidroeléctrica</span><p class="text-sm text-nucleo-silver mt-1">La energía potencial del agua en acción</p></a>
+        <a href="energias/eolica.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline"><span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Eólica</span><p class="text-sm text-nucleo-silver mt-1">La energía cinética del viento</p></a>
+      </div>
+    </div>
+
+    <nav class="grid sm:grid-cols-2 gap-4 mb-12 mt-16" aria-label="Página anterior y siguiente">
+      <a href="introduccion-fisica.html" class="sibling-link text-nucleo-silverDark hover:text-white"><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-left" data-width="20"></span><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Anterior</div><div class="font-heading text-lg font-bold text-white">Física 4º año</div></div></a>
+      <a href="calor.html" class="sibling-link text-nucleo-silverDark hover:text-white justify-end text-right"><div><div class="text-[10px] uppercase tracking-[0.2em] font-semibold" style="font-family:'Inter',sans-serif;">Siguiente</div><div class="font-heading text-lg font-bold text-white">Calor y temperatura</div></div><span class="iconify text-nucleo-accent" data-icon="lucide:arrow-right" data-width="20"></span></a>
+    </nav>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="relative py-8 bg-nucleo-black border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-6 h-6 bg-nucleo-accent flex items-center justify-center rounded-sm"><span class="iconify text-nucleo-black" data-icon="lucide:mountain" data-width="14"></span></div><span class="font-heading font-bold text-sm tracking-wider text-white uppercase">Energía Nuclear</span><span class="text-[11px] text-nucleo-silverDark ml-2">Energía y trabajo</span></div>
+      <div class="flex items-center gap-6"><a href="../inicio.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Inicio</a><a href="introduccion-fisica.html" class="text-[11px] uppercase tracking-wider text-nucleo-silverDark hover:text-nucleo-accent transition-colors">Física 4º año</a><span class="text-[11px] uppercase tracking-wider text-nucleo-silverDark">Prof. Pereyra, Javier</span></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, c = $('mrLienzo'), x = c.getContext('2d');
+  if (!x) return;
+  var G = 9.8, LARGO = 100, h0, m, mu, q, v, calor, E0, corre = false, pausa = false, ant = 0, visible = true;
+  function num(n, d) { return n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  // Perfil: bajada desde h0, dos lomas de 9 y 6 m, y una subida final
+  function alt(s) {
+    var P = [[0, h0], [22, 1], [40, 9], [57, 1.5], [73, 6], [86, 1], [100, 20.5]];
+    for (var i = 1; i < P.length; i++) if (s <= P[i][0]) { var a = P[i - 1], b = P[i], u = (s - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (1 - Math.cos(Math.PI * Math.max(0, u))) / 2; }
+    return P[6][1];
+  }
+  function pend(s) { return (alt(Math.min(LARGO, s + 0.01)) - alt(Math.max(0, s - 0.01))) / 0.02; }
+  function iniciar() {
+    h0 = +$('mrH').value; m = +$('mrM').value; mu = +$('mrR').value; q = 1.2; v = 0; calor = 0; E0 = m * G * alt(q); corre = false;
+    $('mrH-o').textContent = num(h0, 1) + ' m'; $('mrM-o').textContent = m + ' kg'; $('mrR-o').textContent = num(mu, 2); mostrar();
+    $('mrL').textContent = 'Listo para salir. Toda la energía es potencial.';
+  }
+  function paso(dt) {
+    var p = pend(q), cs = 1 / Math.sqrt(1 + p * p), a = -G * p * cs, r = mu * G * cs;
+    if (v === 0 && Math.abs(a) <= r) { corre = false; return; }
+    var va = v; v += (a - r * Math.sign(v || a)) * dt;
+    if (va !== 0 && Math.sign(v) !== Math.sign(va)) v = 0;
+    q += v * cs * dt;
+    if (q < 0) { q = 0; v = -v; } if (q > LARGO) { q = LARGO; v = 0; }
+    // La térmica se obtiene del balance; así la suma es siempre la energía inicial
+    calor = Math.max(calor, E0 - m * G * alt(q) - m * v * v / 2);
+  }
+  function mostrar() {
+    var ep = m * G * alt(q), ec = Math.max(0, E0 - ep - calor), max = E0 || 1;
+    [['p', ep], ['c', ec], ['t', calor], ['s', ep + ec + calor]].forEach(function (f) { $('mrB' + f[0]).style.width = Math.min(100, f[1] / max * 100) + '%'; $('mrT' + f[0]).textContent = num(f[1] / 1000, 1) + ' kJ'; });
+  }
+  function dibujar() {
+    var w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+    var X = function (s) { return 34 + s / LARGO * (w - 46); }, Y = function (a) { return h - 22 - a / 22 * (h - 40); };
+    x.font = '12px Inter, sans-serif'; x.fillStyle = '#8FA0AA'; x.strokeStyle = 'rgba(255,255,255,.09)'; x.lineWidth = 1;
+    [0, 5, 10, 15, 20].forEach(function (a) { x.beginPath(); x.moveTo(30, Y(a)); x.lineTo(w, Y(a)); x.stroke(); x.fillText(a + ' m', 0, Y(a) + 4); });
+    x.setLineDash([5, 5]); x.strokeStyle = 'rgba(253,186,116,.6)'; x.beginPath(); x.moveTo(30, Y(E0 / m / G)); x.lineTo(w, Y(E0 / m / G)); x.stroke(); x.setLineDash([]);
+    x.beginPath(); for (var s = 0; s <= LARGO; s += 0.5) x.lineTo(X(s), Y(alt(s))); x.strokeStyle = '#C8D4DC'; x.lineWidth = 3; x.stroke();
+    x.lineTo(X(LARGO), Y(0)); x.lineTo(X(0), Y(0)); x.fillStyle = 'rgba(249,115,22,.08)'; x.fill();
+    x.save(); x.translate(X(q), Y(alt(q))); x.rotate(-Math.atan(pend(q) * (Y(0) - Y(1)) / (X(1) - X(0))));
+    x.fillStyle = '#F97316'; x.fillRect(-13, -17, 26, 12); x.fillStyle = '#fff'; [-7, 7].forEach(function (k) { x.beginPath(); x.arc(k, -4, 4, 0, 7); x.fill(); }); x.restore();
+  }
+  function cuadro(t) {
+    var dt = Math.min(0.04, (t - ant) / 1000 || 0); ant = t;
+    if (visible) {
+      if (corre && !pausa) {
+        for (var i = 0; i < 40 && corre; i++) paso(dt / 40);
+        mostrar();
+        $('mrL').textContent = corre ? 'Velocidad: ' + num(Math.abs(v) * 3.6, 0) + ' km/h. La línea punteada marca hasta dónde llegaría sin rozamiento.' : 'Se detuvo: ' + num(calor / E0 * 100, 0) + ' % de la energía inicial ya es térmica. No desapareció, se degradó.';
+      }
+      dibujar();
+    }
+    requestAnimationFrame(cuadro);
+  }
+  ['mrH', 'mrM', 'mrR'].forEach(function (i) { $(i).addEventListener('input', iniciar); });
+  $('mrSoltar').addEventListener('click', function () { iniciar(); corre = true; pausa = false; $('mrPausa').textContent = 'Pausa'; });
+  $('mrPausa').addEventListener('click', function () { pausa = !pausa; this.textContent = pausa ? 'Seguir' : 'Pausa'; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(c);
+  iniciar(); requestAnimationFrame(cuadro);
+})();
+</script>
+
+<script>
+(function(){var b=document.getElementById('reading-bar');if(!b)return;function u(){var t=document.documentElement,h=t.scrollHeight-t.clientHeight;if(h<=0)return;b.style.width=Math.min(100,Math.round(window.scrollY/h*100))+'%';}window.addEventListener('scroll',u,{passive:true});u();})();
+</script>
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.02 });
+  els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
+<script>
+// TOC: mobile toggle
+(function(){
+  var btn = document.getElementById('tocMobileBtn');
+  var overlay = document.getElementById('tocOverlay');
+  var close = document.getElementById('tocClose');
+  if (!btn || !overlay) return;
+  btn.addEventListener('click', function(){ overlay.classList.add('open'); document.body.style.overflow='hidden'; });
+  close.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; });
+  overlay.querySelectorAll('.toc-mobile-link').forEach(function(l){ l.addEventListener('click', function(){ overlay.classList.remove('open'); document.body.style.overflow=''; }); });
+})();
+// TOC: scroll-based active section
+(function(){
+  var links = document.querySelectorAll('.toc-inner a');
+  if (!links.length) return;
+  var sections = [];
+  links.forEach(function(link){
+    var id = link.getAttribute('href');
+    if (id) { var el = document.querySelector(id); if (el) sections.push({ el: el, link: link }); }
+  });
+  if (!sections.length) return;
+  var current = null;
+  function update(){
+    var top = window.scrollY + 120;
+    var active = sections[0];
+    for (var i = sections.length - 1; i >= 0; i--) {
+      if (sections[i].el.offsetTop <= top) { active = sections[i]; break; }
+    }
+    if (active !== current) {
+      if (current) current.link.classList.remove('active');
+      active.link.classList.add('active');
+      current = active;
+    }
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+</script>
+</body>
+</html>
+

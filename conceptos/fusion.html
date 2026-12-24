@@ -282,8 +282,9 @@
         <a href="#sec02"><span class="num">02</span> El plasma</a>
         <a href="#sec03"><span class="num">03</span> Por qué funciona</a>
         <a href="#sec04"><span class="num">04</span> Ventajas y desafíos</a>
-        <a href="#sec05"><span class="num">05</span> Argentina y el mundo</a>
-        <a href="#sec06"><span class="num">06</span> Para pensar y discutir</a>
+        <a href="#sec05"><span class="num">05</span> La vida de una estrella</a>
+        <a href="#sec06"><span class="num">06</span> Argentina y el mundo</a>
+        <a href="#sec07"><span class="num">07</span> Para pensar y discutir</a>
       </div>
     </aside>
 
@@ -296,8 +297,9 @@
       <a href="#sec02" class="toc-mobile-link">02 · El plasma</a>
       <a href="#sec03" class="toc-mobile-link">03 · Por qué funciona</a>
       <a href="#sec04" class="toc-mobile-link">04 · Ventajas y desafíos</a>
-      <a href="#sec05" class="toc-mobile-link">05 · Argentina y el mundo</a>
-      <a href="#sec06" class="toc-mobile-link">06 · Para pensar y discutir</a>
+      <a href="#sec05" class="toc-mobile-link">05 · La vida de una estrella</a>
+      <a href="#sec06" class="toc-mobile-link">06 · Argentina y el mundo</a>
+      <a href="#sec07" class="toc-mobile-link">07 · Para pensar y discutir</a>
     </div>
 
     <!-- 01 - ¿QUÉ ES? -->
@@ -535,6 +537,8 @@
         </div>
       </div>
 
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4"><a href="toro10.html" class="underline text-nucleo-accentLight">Abrí el TORO-10</a>, nuestro tokamak didáctico en 3D: podés separar sus piezas y comparar qué pasa sin campo, con uno y con los dos.</p>
+
       <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed">
         Hay dos grandes líneas de investigación: los <strong class="text-nucleo-accent">tokamaks</strong> (como <strong>ITER</strong> en Francia, el proyecto internacional más grande de la historia) y los <span class="glosario" data-tip="Similar al tokamak pero con geometría retorcida y compleja que permite operación continua más estable sin corriente interna de plasma." style="color:#93C5FD;border-bottom-color:#93C5FD;">stellarators</span> (más complejos geométricamente pero con operación potencialmente más estable, como el <strong>Wendelstein 7-X</strong> en Alemania). También existen alternativas como el <strong class="text-nucleo-accent">confinamiento inercial</strong>, donde láseres comprimnen micro-pastillas de combustible hasta lograr la fusión durante nanosegundos.
       </p>
@@ -603,7 +607,7 @@
           <ul class="space-y-2 text-base text-nucleo-silver">
             <li class="pl-4 border-l border-nucleo-warm/40"><strong>Temperaturas extremas.</strong> Hay que sostener 100–200 millones de °C, mucho más caliente que el núcleo del Sol.</li>
             <li class="pl-4 border-l border-nucleo-warm/40"><strong>Confinamiento del plasma.</strong> Ningún material lo aguanta: se usan campos magnéticos o láseres.</li>
-            <li class="pl-4 border-l border-nucleo-warm/40"><strong>Plazos largos.</strong> ITER espera lograr su primer plasma en 2035 y la ignición completa hacia 2039. DEMO, la primera planta de demostración, recién llegaría después de 2050.</li>
+            <li class="pl-4 border-l border-nucleo-warm/40"><strong>Plazos largos.</strong> ITER prevé empezar a investigar con plasma en 2034 y usar deuterio y tritio en 2039. DEMO, la primera planta de demostración, recién llegaría después de 2050.</li>
             <li class="pl-4 border-l border-nucleo-warm/40"><strong>Costos enormes.</strong> Los imanes superconductores, los láseres y la electrónica asociada son tecnologías de punta.</li>
           </ul>
         </div>
@@ -611,29 +615,49 @@
 
       <div class="dato-box">
         <span class="dato-label">Cifras clave</span>
-        <p>Para que la fusión sea energéticamente positiva, debe cumplirse el llamado <strong class="text-nucleo-accentLight">criterio de Lawson</strong>: \(n \tau T \gtrsim 3 \times 10^{21} \, \text{keV·s/m³}\). En ITER se busca un factor \(Q \geq 10\), es decir, producir <strong>10 veces más energía</strong> que la invertida en calentar el plasma. En experimentos recientes, el tokamak europeo <strong>JET</strong> ya alcanzó \(Q = 0{,}33\) en 1997 y \(Q = 0{,}67\) en 2022.</p>
+        <p>Para que la fusión sea energéticamente positiva, debe cumplirse el llamado <strong class="text-nucleo-accentLight">criterio de Lawson</strong>: \(n \tau T \gtrsim 3 \times 10^{21} \, \text{keV·s/m³}\). En ITER se busca un factor \(Q \geq 10\), es decir, producir <strong>10 veces más energía</strong> que la invertida en calentar el plasma. El tokamak europeo <strong>JET</strong> alcanzó \(Q = 0{,}67\) durante un instante en 1997 y \(Q \approx 0{,}33\) sostenido durante 5 segundos en 2021.</p>
       </div>
       <div style="background: rgba(255,179,0,0.06); border: 1px solid rgba(255,179,0,0.2); border-left: 3px solid #FFB300; padding: 1rem 1.25rem; margin: 1.5rem 0;">
         <div style="display:flex; align-items:flex-start; gap:0.5rem;">
           <span class="iconify" data-icon="lucide:lightbulb" data-width="16" style="color:#FFB300; flex-shrink:0; margin-top:1px;"></span>
           <div>
             <span style="font-family:'Inter',sans-serif; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.15em; color:#FFB300; display:block; margin-bottom:0.35rem;">¿Sabías que...?</span>
-            <p style="font-size:14px; color:#C8D4DC; line-height:1.6; margin:0;">El récord de energía de fusión lo tiene el JET europeo: en 1997 produjo 16 MW durante menos de un segundo. Pero para lograrlo consumió 24 MW en calentar el plasma. El santo grial de la fusión es Q ≥ 1: sacar más energía de la que se invierte. ITER busca Q ≥ 10.</p>
+            <p style="font-size:14px; color:#C8D4DC; line-height:1.6; margin:0;">El récord de energía de fusión en un tokamak es del JET europeo: 69 megajoules en unos 5 segundos, en su última campaña de 2023. Conserva también el de potencia: 16 MW en 1997, con 24 MW para calentar el plasma. Gastó más de lo que obtuvo, y por eso el objetivo es Q mayor que 1. ITER busca Q ≥ 10.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 05 - FUSIÓN EN ARGENTINA Y EN EL MUNDO -->
+    <!-- 05 - LA VIDA DE LAS ESTRELLAS -->
     <section class="reveal mb-16" id="sec05">
       <div class="flex items-center gap-4 mb-6">
         <span class="section-num">05</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">La vida de una estrella</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">Una estrella es un equilibrio. La <strong class="text-nucleo-accentLight">gravedad</strong> la comprime y la <strong class="text-nucleo-accentLight">presión</strong> del gas caliente la sostiene. Mientras tenga hidrógeno en el centro, la fusión repone la energía que se escapa como luz. El Sol lleva unos 4.600 millones de años así y le quedan otros 5.000 millones, aproximadamente.</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">En cada ciclo, cuatro protones terminan formando un helio y se liberan unos 27 MeV. Cuando el hidrógeno del centro se agota, el núcleo se contrae y se calienta hasta fusionar helio en carbono y oxígeno. Lo que sigue depende de la <strong class="text-nucleo-accentLight">masa</strong>:</p>
+      <ul class="text-lg md:text-xl text-nucleo-silver space-y-3 my-6" style="list-style: none;">
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">Como el Sol:</strong> se hincha hasta ser una gigante roja, pierde sus capas externas y deja una enana blanca, que se enfría lentamente.</li>
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">Más de unas 8 masas solares:</strong> fusiona elementos cada vez más pesados hasta llegar al hierro. Fusionar hierro no libera energía, así que el centro colapsa y la estrella estalla como supernova. Queda una estrella de neutrones o un agujero negro.</li>
+      </ul>
+      <div class="dato-box">
+        <span class="dato-label">¿Cómo lo sabemos, si nadie estuvo ahí?</span>
+        <p>Nadie midió con un termómetro el centro del Sol. Son <strong>modelos</strong>: se construyen con leyes probadas en laboratorio y se comparan con lo que se observa. Los neutrinos que salen del centro del Sol y se detectan en la Tierra son una de las pruebas más directas de que ahí ocurre la fusión.</p>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4"><strong class="text-nucleo-accent">Para calcular:</strong> el Sol emite 3,8 · 10²⁶ J por segundo. Si cada helio libera 27 MeV (4,3 · 10⁻¹² J), ¿cuántos se forman por segundo? ¿Qué masa de hidrógeno se usa? El resultado ronda los 600 millones de toneladas.</p>
+    </section>
+
+    <!-- 06 - FUSIÓN EN ARGENTINA Y EN EL MUNDO -->
+    <section class="reveal mb-16" id="sec06">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">06</span>
         <div class="accent-line"></div>
         <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Fusión en Argentina y en el mundo</h2>
       </div>
 
       <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
-        Argentina no tiene un programa de fusión como el de los grandes países, pero participa en <strong class="text-nucleo-accent">ITER</strong> a través de la <strong class="text-nucleo-accentLight">CNEA</strong> y de grupos de investigación en plasma de la <strong>Universidad de Buenos Aires</strong>, la <strong>Universidad Nacional del Centro</strong> y el <strong>CONICET</strong>. Las contribuciones se centran en simulaciones numéricas del comportamiento del plasma, diagnóstico espectroscópico y desarrollo de materiales para futuros reactores.
+        Argentina no es miembro de <strong class="text-nucleo-accent">ITER</strong>, pero investiga en fusión desde hace décadas. En el <strong class="text-nucleo-accentLight">Centro Atómico Bariloche</strong>, de la CNEA, un grupo estudia y simula los procesos físicos dentro de los reactores de confinamiento magnético. La historia tiene también un capítulo de película: el <strong>Proyecto Huemul</strong>. En 1951, Ronald Richter anunció haber logrado la fusión controlada en una isla del Nahuel Huapi. Una comisión científica, con José Balseiro entre sus integrantes, demostró que no era cierto.
       </p>
 
       <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
@@ -641,11 +665,11 @@
       </p>
 
       <ul class="text-lg md:text-xl text-nucleo-silver space-y-3 my-6" style="list-style: none;">
-        <li class="pl-5 border-l-2 border-nucleo-accent/40"><span class="glosario" data-tip="International Thermonuclear Experimental Reactor: proyecto de fusión en Cadarache, Francia. 7 socios (UE, EE.UU., China, Rusia, Japón, India, Corea del Sur). Plasma en 2035." style="color:#93C5FD;border-bottom-color:#93C5FD;">ITER (Francia):</span> el proyecto internacional más grande. Siete socios (UE, EE.UU., China, Rusia, Japón, India, Corea del Sur). Primer plasma previsto para 2035.</li>
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><span class="glosario" data-tip="International Thermonuclear Experimental Reactor: proyecto de fusión en Cadarache, Francia. 7 socios (UE, EE.UU., China, Rusia, Japón, India, Corea del Sur). Investigación con plasma desde 2034." style="color:#93C5FD;border-bottom-color:#93C5FD;">ITER (Francia):</span> el proyecto internacional más grande. Siete socios (UE, EE.UU., China, Rusia, Japón, India, Corea del Sur). Comienzo de la investigación con plasma previsto para 2034, y con deuterio y tritio para 2039.</li>
         <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">DEMO (a definir):</strong> la primera planta de demostración que produciría electricidad a la red. Vendría después de ITER, hacia 2050–2060.</li>
         <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">National Ignition Facility (EE.UU.):</strong> en 2022 logró por primera vez la ignición por fusión inercial, con \(Q \approx 1{,}5\).</li>
-        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">EAST (China):</strong> tokamak experimental que en 2023 sostuvo plasma a 70 millones de °C durante 403 segundos.</li>
-        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">KSTAR (Corea del Sur):</strong> récord de 100 millones de °C sostenidos durante 30 segundos en 2024.</li>
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">EAST (China) y WEST (Francia):</strong> compiten por la duración. En enero de 2025 EAST sostuvo un plasma durante 1.066 segundos, y en febrero WEST llegó a 1.337, más de 22 minutos.</li>
+        <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">KSTAR (Corea del Sur):</strong> mantuvo 100 millones de °C durante 48 segundos, según anunció en 2024.</li>
         <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">Wendelstein 7-X (Alemania):</strong> el stellarator más avanzado del mundo.</li>
         <li class="pl-5 border-l-2 border-nucleo-accent/40"><strong class="text-nucleo-accentLight">JET (Reino Unido):</strong> cerrado en 2023, fue el tokamak más exitoso de la historia europea.</li>
       </ul>
@@ -655,10 +679,10 @@
       </p>
     </section>
 
-    <!-- 06 - PARA PENSAR -->
-    <section class="reveal mb-16" id="sec06">
+    <!-- 07 - PARA PENSAR -->
+    <section class="reveal mb-16" id="sec07">
       <div class="flex items-center gap-4 mb-6">
-        <span class="section-num">06</span>
+        <span class="section-num">07</span>
         <div class="accent-line"></div>
         <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Para pensar y discutir</h2>
       </div>
@@ -718,7 +742,11 @@
         <span class="iconify text-nucleo-accent" data-icon="lucide:link" data-width="16"></span>
         Temas Relacionados
       </h3>
-      <div class="grid sm:grid-cols-3 gap-3">
+      <div class="grid sm:grid-cols-2 gap-3">
+        <a href="toro10.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">TORO-10 en 3D</span>
+          <p class="text-sm text-nucleo-silver mt-1">Desarmá un tokamak y seguí una partícula por dentro</p>
+        </a>
         <a href="fision.html" class="block p-4 border border-white/5 hover:border-nucleo-accent/30 bg-nucleo-dark hover:bg-nucleo-mid transition-all duration-200 no-underline">
           <span class="text-[10px] font-bold uppercase tracking-wider text-nucleo-accent" style="font-family:'Inter',sans-serif;">Fisión Nuclear</span>
           <p class="text-sm text-nucleo-silver mt-1">El otro camino: romper núcleos pesados para liberar energía</p>
@@ -781,7 +809,7 @@
 </script>
 <script>
 (function(){
-  var els = document.querySelectorAll('section.reveal');
+  var els = document.querySelectorAll('.reveal');
   if (!els.length) return;
   var obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){

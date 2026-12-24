@@ -61,6 +61,7 @@ D:\nucle-ar\
 ├── tools\                      # Scripts de mantenimiento
 │   ├── verificar-links.ps1     # Valida href/src locales, anchors #id y wrapper flex de secciones
 │   ├── optimizar-imagenes.ps1  # Reescala/recomprime assets\ y pasa los PNG opacos a JPG
+│   ├── probar-toro10.mjs       # Comprueba la física del TORO-10 (radio, período, energía, div B, confinamiento)
 │   └── sincronizar-dimensiones.mjs # Escribe width/height reales en cada <img> local
 └── CLAUDE.md
 ```
@@ -129,7 +130,7 @@ se recuperan con `git checkout -- assets`.
 - 5 secciones + marquee + footer: hero, marquee, qué es, fisión vs fusión, Argentina, temas, footer (las secciones `centrales`/`aplicaciones`/`seguridad`/`recursos` ya no existen)
 - Color de acento: cian radioactivo `#00E5FF` (paleta `nucleo` en `tailwind.config`, sin clave `accent`; usa `cyan`/`cyanLight`/`cyanDark`)
 - Imágenes de Wikimedia Commons (URLs verificadas) y Unsplash
-- Grid de 18 tarjetas de temas (`#temas`) numeradas 01–18 enlazando a las páginas de conceptos (incluye Fusión 12, Espectro EM 13, Medicina Nuclear 14, Otras Energías 15, Dosis 16, Residuos 17 y La Nuclear en el Mundo 18; las tarjetas de Fusión, Otras Energías, Dosis, Residuos y Mundo usan clases Tailwind estándar `blue-500`/`emerald-500`/`teal-500`/`yellow-500`/`blue-600` porque esos colores no están en la paleta `nucleo`)
+- Grid de 26 tarjetas de temas (`#temas`) numeradas 01–26 (21–26: TORO-10 y las cinco páginas de Física 4º año) enlazando a las páginas de conceptos (incluye Fusión 12, Espectro EM 13, Medicina Nuclear 14, Otras Energías 15, Dosis 16, Residuos 17 y La Nuclear en el Mundo 18; las tarjetas de Fusión, Otras Energías, Dosis, Residuos y Mundo usan clases Tailwind estándar `blue-500`/`emerald-500`/`teal-500`/`yellow-500`/`blue-600` porque esos colores no están en la paleta `nucleo`)
 - Nav incluye: Fundamentos, Conceptos, Argentina, Instituciones, Películas, Temas, Revista
 - Marquee incluye TANDAR. Timeline argentina incluye hito 1985 (TANDAR)
 - Colores adicionales en paleta: `fucsia` (#EC4899), `indigo` (#4F46E5)
@@ -304,7 +305,36 @@ Definida en `tailwind.config` de cada archivo bajo el namespace `nucleo`:
 - Acentos variables según la página (ver tabla arriba)
 - Estados: `warning #FFB300` (alertas), `cyan #00E5FF` (énfasis secundario)
 
+### Introducción a la Física · 4º año (PBA)
+
+`conceptos/introduccion-fisica.html` (cian) es la portada: ordena por los cinco ejes del diseño curricular las páginas nuevas y las que ya existían, y propone un recorrido de 36 semanas. Usa la plantilla completa.
+
+| Página | Accent | Simulador |
+|--------|--------|-----------|
+| `energia-trabajo.html` | `#F97316` | Montaña rusa de energías |
+| `calor.html` | `#F43F5E` | Conducción/convección/radiación y efecto invernadero (modelo de una capa) |
+| `seres-vivos.html` | `#84CC16` | Superficie, volumen y ley de Kleiber |
+| `termodinamica.html` | `#D946EF` | Oficina de patentes y máquina térmica (límite de Carnot) |
+| `electricidad-hogar.html` | `#EAB308` | Calculadora de kWh (el precio lo ingresa el usuario: no fijar uno) |
+| `toro10.html` | `#60A5FA` | Visor 3D del TORO-10 en iframe |
+
+- Prev/next: portada → energía → calor → seres vivos → termodinámica → electricidad en casa → TORO-10 → fusión.
+- Todas cierran con actividades (`.actividad`, respuesta en `<details>`) y un ejemplo en Python sin dependencias. Estilos de los simuladores: `.sim`, `.sim-grid`, `.barra-fila`.
+
+### TORO-10 (`conceptos/modelo3D_toro10/`)
+
+- `toro10-3d.html`: visor con Three.js y cinco vistas (`#modelo`, `#lorentz`, `#campos`, `#orbitas`, `#confina`). Desde `toro10.html` la vista se cambia con `postMessage {type:'toro10:vista', vista}`.
+- `toro10-fisica.js`: física separada del dibujo. Al tocarla, correr `node tools/probar-toro10.mjs`.
+- `toro10.glb`: modelo original en milímetros con Z hacia arriba. No modificarlo: conservar nombre, silueta y colores. `toro10-sin-conexion.js` es el mismo archivo en base64 y sólo se carga con `file://`; si cambia uno hay que regenerar el otro.
+- Estilo del visor: plano, tipo CAD. Colores originales del GLB sin brillo (`MeshLambertMaterial`, sin tone mapping), aristas oscuras (`EdgesGeometry`, 28°) y luz que acompaña a la cámara. No volver a materiales brillantes ni teñir el plasma, que es naranja.
+- El convertidor y el cartucho son ficticios y el plasma es luz: mantener esos rótulos.
+- Medidas del plasma sobre la malla (superficie externa): R = 62 mm, a = 12 mm, R/a = 5,17, κ = 2,31, δ = 1,0, volumen encerrado ≈ 380 cm³. El campo simulado es un equilibrio ideal con κ = 1,8, no la forma exacta del CAD.
+
 ## Bugs conocidos y corregidos
+
+- **Espera del splash**: ~~antes de la bienvenida aparecía un dibujo provisorio del bundler (círculo con "1 0 1") y el texto "Unpacking...".~~ Reemplazado en `index.html` por un resplandor sobre el mismo fondo; Three.js se pide por adelantado con `modulepreload`. Si se vuelve a exportar el splash, hay que rehacerlo.
+- **Splash en el celular**: ~~en `index.html` el título pisaba el texto.~~ Corregido con una regla `@media (max-width: 720px)` dentro de la plantilla del bundler (el HTML está guardado como cadena JSON): si se vuelve a exportar el splash, hay que agregarla de nuevo.
+- **"Conceptos Clave" y "Temas Relacionados" invisibles**: ~~el `IntersectionObserver` de 15 páginas observaba `section.reveal`, pero esos bloques son `div.reveal` y quedaban en `opacity: 0`.~~ Corregido: usar siempre `querySelectorAll('.reveal')`.
 
 - **Imágenes que no se veían en el celular (agosto 2026)**: ~~`assets/` pesaba 34,8 MB. Varias páginas cargaban entre 6 y 9 MB de fotos de golpe (`aplicaciones.html` 9,3 MB, `energia-espacial.html` 7,8 MB, `medicina.html` 7,7 MB, `revista/einstein.html` 6,2 MB), con originales de hasta 2888×2166 px mostrados a ~350 px. En escritorio cargaban igual; en un 4G típico tardaban 30–50 s y el celular abandonaba la descarga, así que "algunas imágenes" nunca aparecían.~~ Corregido: `assets/` bajó a 7,6 MB (−78%), ninguna página supera 3 MB. Tres cambios combinados:
   1. `tools/optimizar-imagenes.ps1` — reescala a 1600 px de lado mayor y recomprime a JPEG q82. Los 7 PNG opacos pasaron a `.jpg` (un PNG de foto pesa 10× lo mismo en JPEG) y se actualizaron sus referencias en el HTML.
