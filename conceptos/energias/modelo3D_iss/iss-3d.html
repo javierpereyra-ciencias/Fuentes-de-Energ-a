@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido 3D por la Estación Espacial Internacional</title>
+<meta name="description" content="Recorrido 3D por la Estación Espacial Internacional: paneles solares, radiadores, laboratorios y la vista de la Tierra desde la Cupola.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Recorrido 3D por la Estación Espacial Internacional">
+<meta property="og:description" content="Paneles solares, radiadores, laboratorios y la vista de la Tierra desde la Cupola.">
+<meta property="og:image" content="../../../assets/generated/hero-laboratorio-nuclear.png">
+<link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="iss.css">
+</head>
+<body>
+<canvas id="lienzo" aria-label="Modelo 3D de la Estación Espacial Internacional. Arrastrá para girar."></canvas>
+<div id="cargando" role="status">Armando la estación…</div>
+<div id="guia">
+  <button id="atras" type="button" aria-label="Parada anterior">‹</button>
+  <div id="texto" aria-live="polite"><h1></h1><p></p></div>
+  <button id="sigue" type="button" aria-label="Parada siguiente">›</button>
+</div>
+<script>
+addEventListener('error',function(){var c=document.getElementById('cargando');if(c)c.textContent='No se pudo iniciar el modelo 3D. Probá con otro navegador o activá la aceleración gráfica.'});
+</script>
+<script src="../../modelo3D_rocket/assets/three.min.js"></script>
+<script src="../../modelo3D_rocket/assets/OrbitControls.js"></script>
+<script src="iss-datos.js"></script>
+<script src="iss-escena.js"></script>
+<script src="iss-recorrido.js"></script>
+</body>
+</html>

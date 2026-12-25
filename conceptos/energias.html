@@ -48,6 +48,8 @@
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
     .reveal.visible { opacity: 1; transform: translateY(0); }
     .reading-bar { position: fixed; top: 0; left: 0; height: 3px; background: #10B981; width: 0%; transition: width 0.15s ease-out; z-index: 9999; }
+    .iss-frame { display: block; width: 100%; height: 560px; border: 1px solid rgba(16,185,129,0.3); border-radius: 10px; background: #06090C; }
+    @media (max-width: 640px) { .iss-frame { height: 500px; } }
     .section-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: rgba(16, 185, 129, 0.3); line-height: 1; }
     .accent-line { width: 60px; height: 3px; background: linear-gradient(90deg, #10B981, #34D399); }
     .inline-stat { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.1em 0.4em; background: rgba(16,185,129,0.12); border-bottom: 2px solid #10B981; font-family: 'Inter', sans-serif; font-weight: 600; color: #34D399; }
@@ -182,6 +184,7 @@
         <a href="#sec02"><span class="num">02</span> Las fuentes, una por una</a>
         <a href="#sec03"><span class="num">03</span> ¿Cuánto CO₂ por kWh?</a>
         <a href="#sec04"><span class="num">04</span> La transición energética</a>
+        <a href="#sec05"><span class="num">05</span> Solar en el espacio</a>
       </div>
     </aside>
 
@@ -194,6 +197,7 @@
       <a href="#sec02" class="toc-mobile-link">02 · Las fuentes, una por una</a>
       <a href="#sec03" class="toc-mobile-link">03 · ¿Cuánto CO₂ por kWh?</a>
       <a href="#sec04" class="toc-mobile-link">04 · La transición energética</a>
+      <a href="#sec05" class="toc-mobile-link">05 · Solar en el espacio</a>
     </div>
 
     <!-- SEC 01 · LA MATRIZ ARGENTINA -->
@@ -427,6 +431,38 @@
       </div>
       <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
         Lo que sí está claro es que <strong class="text-nucleo-accentLight">ningún país serio descarboniza con una sola tecnología</strong>. La matriz del futuro probablemente combine renovables variables, almacenamiento, energía de base sin emisiones (nuclear o hidro) y combustibles de respaldo cada vez más limpios. Saber cómo funciona cada fuente —y cuánto CO₂ emite— es el primer paso para opinar con fundamento.
+      </p>
+    </section>
+
+    <!-- SEC 05 · ENERGÍA SOLAR EN EL ESPACIO -->
+    <section class="reveal mb-16" id="sec05">
+      <div class="flex items-center gap-4 mb-6">
+        <span class="section-num">05</span>
+        <div class="accent-line"></div>
+        <h2 class="font-heading text-xl md:text-2xl font-bold text-white uppercase tracking-tight">Energía solar en el espacio</h2>
+      </div>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
+        La <strong class="text-nucleo-accentLight">Estación Espacial Internacional</strong> es una casa y un laboratorio a unos 420 km de altura. Allá no llega ningún cable ni hay gas: casi toda su electricidad sale del Sol, con el mismo principio que los paneles de <a href="energias/solar.html" class="text-nucleo-accent hover:text-nucleo-accentLight underline underline-offset-4">un parque solar en la Tierra</a>.
+      </p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
+        La diferencia es la cantidad de luz. Fuera de la atmósfera cada metro cuadrado recibe unos <strong class="text-nucleo-accentLight">1.361 W</strong>; al nivel del suelo, con cielo despejado y el Sol en lo alto, llegan unos 1.000 W. Un panel de 1 m² con 20 % de eficiencia daría unos 272 W arriba y 200 W abajo.
+      </p>
+      <p class="text-center text-nucleo-silverLight my-6">\[ P = \eta \cdot I \cdot A \cdot \cos\theta \]</p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-4">
+        Por eso importa el ángulo \(\theta\) con el que pega la luz: las ocho alas de la estación <strong class="text-nucleo-accentLight">giran para seguir al Sol</strong> mientras ella da una vuelta a la Tierra cada 93 minutos.
+      </p>
+      <p class="text-lg md:text-xl text-nucleo-silver leading-relaxed mb-6">
+        Y también tiene noches. En cada vuelta pasa hasta <strong class="text-nucleo-accentLight">36 minutos en la sombra de la Tierra</strong>, así que durante el tramo de sol los paneles alimentan los equipos y además cargan las baterías. Es el mismo problema de la solar en nuestra matriz, pero con unas 15 noches por día.
+      </p>
+      <iframe
+        class="iss-frame"
+        src="energias/modelo3D_iss/iss-3d.html"
+        title="Recorrido 3D por la Estación Espacial Internacional"
+        loading="lazy"
+        allow="fullscreen" referrerpolicy="no-referrer"
+      ></iframe>
+      <p class="text-sm text-nucleo-silverDark mt-3" style="font-family:'Inter',sans-serif;">
+        Modelo educativo a escala, configuración de fines de 2024. <a href="energias/modelo3D_iss/iss-3d.html" class="text-nucleo-accent hover:text-nucleo-accentLight underline underline-offset-4">Ver a pantalla completa</a>
       </p>
     </section>
 

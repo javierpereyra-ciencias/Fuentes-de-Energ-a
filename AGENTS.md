@@ -24,7 +24,7 @@ D:\nucle-ar\
 │   ├── dosis.html              # Dosis y protección radiológica (teal #14B8A6) — Gy/Sv/mSv, límites ARN, radón, ALARA
 │   ├── electricidad.html        # Electricidad y circuitos (amarillo #FACC15) — electrostática, electrodinámica, Ohm, serie/paralelo/mixto
 │   ├── espectro.html           # Espectro electromagnético (violeta #7C4DFF)
-│   ├── energias.html           # Otras fuentes de energía (verde esmeralda #10B981) — hub de 4 secciones, grid de 9 cards a energias\, sin SVG
+│   ├── energias.html           # Otras fuentes de energía (verde esmeralda #10B981) — hub de 5 secciones, grid de 9 cards a energias\, sin SVG
 │   ├── fision.html             # Fisión (rojo #DC2626)
 │   ├── fuerzas.html            # Fuerzas fundamentales (cian #00E5FF)
 │   ├── fusion.html             # Fusión (azul #3B82F6)
@@ -200,11 +200,12 @@ Nota: los iconos del footer de cada página pueden diferir de los iconos usados 
 - sec10 BNCT: cross-link a `aplicaciones.html#sec10`
 - sec11 Esterilización e irradiación: Co-60 esteriliza insumos, irradiación de sangre (EICH), cross-link a `aplicaciones.html#sec05`
 
-**Matriz energética argentina** (`energias.html`, hub de 4 secciones 01–04, sin SVG, acento verde esmeralda `#10B981`):
+**Matriz energética argentina** (`energias.html`, hub de 5 secciones 01–05, sin SVG, acento verde esmeralda `#10B981`):
 - sec01 La matriz argentina: tabla de generación eléctrica 2024 (térmica ~50%, hidro ~25%, renovables ~16%, nuclear ~7-9%), CAMMESA
 - sec02 **Las fuentes, una por una**: grid de 9 cards enlazando a `energias/hidroelectrica.html`, `eolica.html`, `solar.html`, `biomasa.html`, `geotermia.html`, `gas.html`, `petroleo.html`, `carbon.html` y `nuclear.html`
 - sec03 Emisiones: tabla CO₂eq/kWh (carbón 740-920, petróleo 800-1000, gas 410-490, biomasa 200-280, solar 40-80, nuclear 5-40, eólica 7-14, hidro 4-30)
 - sec04 Transición: base + variable + respaldo + almacenamiento; imágenes en `assets/energias/`
+- sec05 Energía solar en el espacio: texto (1.361 W/m² vs ~1.000 W/m², \(P=\eta I A\cos\theta\), eclipses de hasta 36 min) + iframe `energias/modelo3D_iss/iss-3d.html`; enlace de ida y vuelta con `energias/solar.html#sec05`
 
 **Dosis y protección radiológica** (`dosis.html`, 6 secciones 01–06, teal `#14B8A6`, footer `lucide:shield`):
 - sec01 Qué es la dosis: gray (energía absorbida, Gy) vs sievert (efecto biológico, Sv), \(D=dE/dm\), \(H=D\cdot w_R\), factores de peso \(w_R\)/\(w_T\)
@@ -282,6 +283,14 @@ Para **separación de fragmentos** los `animateMotion` necesitan paths con **pun
 Mal ejemplo: `path="M 0 0 L -32 -50 L -32 -50 L -32 -50 L -32 -50"` (el producto aparece estático, sin movimiento visible).
 
 **Penetración de radiaciones** (`radiaciones.html`): carriles horizontales con barreras verticales. Las **partículas** (α, β, n) se dibujan como círculos que recorren `animateMotion` lineales; las **ondas electromagnéticas** (X, γ) como paths sinusoidales con `Q`/`T` (ej.: `path="M 95 215 L 160 209 L 230 291 L 300 279 L 370 291 ..."`) y un trazo tenue de referencia debajo. La atenuación se modela con `opacity` ramp `1→0.25` al cruzar la barrera — la absorción con `flashG` + `opacity 0`. No mezclarlas: gamma **se atenúa** (sigue avanzando, opacity decrece); alfa/beta **se absorben** (flash + desaparecen).
+
+## Recorrido 3D de la ISS (`conceptos/energias/modelo3D_iss/`)
+
+- `iss-3d.html` (visor), `iss-recorrido.js` (las 8 paradas: título, texto y cámara; acá se edita el contenido), `iss-escena.js` (render), `iss-datos.js` (geometría, generada: no editar a mano), `iss-tierra.js` (imágenes satelitales embebidas en base64, porque WebGL no acepta imágenes locales con `file://`).
+- Usa three.js r150 y OrbitControls de `conceptos/modelo3D_rocket/assets/`. Se abre en una parada con `#1` a `#8`.
+- **Interfaz mínima a propósito**: solo texto y dos flechas. No sumar paneles ni botones.
+- El sombreado de contacto se apaga en táctiles, y la calidad baja sola si la máquina no llega a unos 26 cuadros por segundo.
+- Unidades en metros; X a babor, −Y hacia proa, +Z al cenit. Los interiores son aproximados.
 
 ## Paleta de colores
 
