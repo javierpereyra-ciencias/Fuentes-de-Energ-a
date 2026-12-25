@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#06090C;color:#C8D4DC;font:15px/1.45 Inter,system-ui,sans-serif}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#cargando{position:fixed;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#06090C;color:#A8B5BD;z-index:9}
+#guia{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:44px 16px 18px;background:linear-gradient(transparent,rgba(4,7,10,.86) 45%);pointer-events:none}
+#texto{width:min(560px,100%);text-align:center;min-width:0}
+h1{font:700 20px/1.2 'Playfair Display',Georgia,serif;margin:0 0 4px;color:#fff}
+p{margin:0;min-height:2.9em}
+button{pointer-events:auto;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(200,212,220,.35);background:rgba(11,16,20,.6);color:#fff;font:400 28px/1 Inter,system-ui,sans-serif;padding:0 0 4px;cursor:pointer}
+button:hover{border-color:#00E5FF;color:#00E5FF}
+:focus-visible{outline:2px solid #00E5FF;outline-offset:2px}
+@media(max-width:600px){body{font-size:13.5px}h1{font-size:17px}#guia{gap:8px;padding:40px 10px 12px}p{min-height:4.35em}button{width:42px;height:42px}}
