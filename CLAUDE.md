@@ -47,6 +47,7 @@ D:\nucle-ar\
 │   │   ├── petroleo.html       # Petróleo (#D97706) — respaldo en picos
 │   │   ├── carbon.html         # Carbón (gris #9CA3AF) — Río Turbio, aporte marginal
 │   │   └── nuclear.html        # Nuclear (rojo #DC2626) — Atucha I/II, Embalse, 1.763 MW
+│   ├── modelo3D_jwst\          # Laboratorio 3D del telescopio James Webb (jwst-lab.html, enlazado desde energia-espacial.html#sec04); js/fisica.js = matemática reutilizable, python/ = verificación, README.md = fuentes
 │   └── revista\                # 10 artículos (plantilla reducida, sin TOC/num)
 │       ├── balseiro.html       # Balseiro (celeste #75AADB)
 │       ├── bomba-atomica.html  # Proyecto Manhattan / Oppenheimer (rojo #DC2626)

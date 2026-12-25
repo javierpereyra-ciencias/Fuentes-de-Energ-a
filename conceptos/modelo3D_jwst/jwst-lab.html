@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JWST — 3D Engineering Lab</title>
+<meta name="description" content="Laboratorio 3D interactivo del telescopio espacial James Webb: geometría, despliegue, óptica, alineación de los 18 segmentos, escudo térmico y órbita alrededor de L2, con cálculos reales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Explorando la materia">
+<meta property="og:title" content="JWST — 3D Engineering Lab">
+<meta property="og:description" content="Desarmá, desplegá y calculá el telescopio James Webb en el navegador.">
+<meta property="og:image" content="portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jwst-lab.css">
+</head>
+<body>
+<header class="barra">
+  <a class="volver" href="../energia-espacial.html" aria-label="Volver a Energía espacial">←</a>
+  <h1>JWST <span>3D Engineering Lab</span></h1>
+  <div id="sellos" class="sellos" aria-live="polite"></div>
+</header>
+<nav id="pestanas" class="pestanas" role="tablist" aria-label="Laboratorios"></nav>
+<main class="escena" id="escena">
+  <canvas id="lienzo" aria-label="Modelo 3D del telescopio James Webb"></canvas>
+  <div id="rotulo" class="rotulo" hidden></div>
+  <div id="flotante" class="flotante"></div>
+  <p id="aviso" class="aviso">Cargando el modelo…</p>
+</main>
+<aside class="panel" id="panel" tabindex="-1"></aside>
+<noscript><p class="aviso">Este laboratorio necesita JavaScript.</p></noscript>
+
+<!-- Scripts clásicos: así la página también funciona abriendo el archivo con doble clic -->
+<script src="js/fisica.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/app.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  window.__jwstListo = true;
+  window.iniciarLab(THREE, {
+    OrbitControls,
+    exportador: async t => t === 'glb'
+      ? (await import('three/addons/exporters/GLTFExporter.js')).GLTFExporter
+      : (await import('three/addons/exporters/STLExporter.js')).STLExporter
+  });
+</script>
+<script>
+  setTimeout(function () {
+    if (!window.__jwstListo) document.getElementById('aviso').textContent = 'No se pudo cargar la biblioteca 3D. Revisá la conexión a internet y volvé a intentar.';
+  }, 15000);
+</script>
+</body>
+</html>
