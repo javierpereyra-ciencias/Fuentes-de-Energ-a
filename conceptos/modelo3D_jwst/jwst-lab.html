@@ -3,39 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>JWST — 3D Engineering Lab</title>
-<meta name="description" content="Laboratorio 3D interactivo del telescopio espacial James Webb: geometría, despliegue, óptica, alineación de los 18 segmentos, escudo térmico y órbita alrededor de L2, con cálculos reales.">
+<title>Recorré el telescopio James Webb en 3D</title>
+<meta name="description" content="Un viaje en 3D por el telescopio espacial James Webb: recorrido guiado, el camino de la luz, el escudo térmico, el despliegue y su órbita alrededor de L2.">
+<meta name="theme-color" content="#06090C">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Explorando la materia">
-<meta property="og:title" content="JWST — 3D Engineering Lab">
-<meta property="og:description" content="Desarmá, desplegá y calculá el telescopio James Webb en el navegador.">
+<meta property="og:title" content="Recorré el telescopio James Webb en 3D">
+<meta property="og:description" content="Acercate a sus espejos, seguí la luz de una estrella y mirá cómo se desplegó en el espacio.">
 <meta property="og:image" content="portada.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="jwst-lab.css">
 </head>
-<body>
-<header class="barra">
-  <a class="volver" href="../energia-espacial.html" aria-label="Volver a Energía espacial">←</a>
-  <h1>JWST <span>3D Engineering Lab</span></h1>
-  <div id="sellos" class="sellos" aria-live="polite"></div>
-</header>
-<nav id="pestanas" class="pestanas" role="tablist" aria-label="Laboratorios"></nav>
-<main class="escena" id="escena">
-  <canvas id="lienzo" aria-label="Modelo 3D del telescopio James Webb"></canvas>
-  <div id="rotulo" class="rotulo" hidden></div>
-  <div id="flotante" class="flotante"></div>
-  <p id="aviso" class="aviso">Cargando el modelo…</p>
-</main>
-<aside class="panel" id="panel" tabindex="-1"></aside>
-<noscript><p class="aviso">Este laboratorio necesita JavaScript.</p></noscript>
+<body class="cargando">
+<canvas id="lienzo" tabindex="0" aria-label="Telescopio James Webb en 3D. Con las flechas girás la vista y con más y menos te acercás o alejás."></canvas>
+<div id="etiquetas" aria-hidden="true"></div>
+<div id="fundido"></div>
 
-<!-- Scripts clásicos: así la página también funciona abriendo el archivo con doble clic -->
+<header class="arriba">
+  <a class="volver" href="../energia-espacial.html" aria-label="Volver al sitio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver</span></a>
+  <span id="sello" class="sello" hidden></span>
+  <button id="bPantalla" class="icono" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bAvanzado" class="icono" aria-label="Datos y parámetros" title="Datos y parámetros" aria-expanded="false" aria-controls="avanzado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+
+<section id="inicio" class="inicio">
+  <h1>James Webb</h1>
+  <p>El telescopio espacial más grande jamás lanzado. Recorrelo por dentro y descubrí cómo funciona.</p>
+  <div class="botones"><button id="bRecorrido" class="pri">Comenzar el recorrido</button><button id="bExplorar">Explorar por mi cuenta</button></div>
+  <p id="aviso" class="aviso" role="status">Preparando el telescopio…</p>
+</section>
+
+<section id="relato" class="relato" hidden aria-label="Recorrido">
+  <p id="rFecha" class="fecha"></p>
+  <h2 id="rTitulo"></h2>
+  <p id="rTexto" aria-live="polite"></p>
+  <div class="mandos">
+    <button id="bAnt" class="icono" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6l-8 6 8 6zM7 6v12"/></svg></button>
+    <button id="bPlay" class="icono grande" aria-label="Pausar"></button>
+    <button id="bSig" class="icono" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l8 6-8 6zM17 6v12"/></svg></button>
+    <button id="bSigue" class="pri" hidden></button>
+    <button id="bCamara" class="suave" hidden>Volver a la cámara guiada</button>
+  </div>
+  <div id="puntos" class="puntos"></div>
+</section>
+
+<figure id="visor" class="visor" hidden><canvas id="visorC"></canvas><figcaption><b id="visorT"></b><span id="visorP"></span></figcaption></figure>
+<div id="escala" class="escala" hidden><span>−266 °C</span><i></i><span>85 °C</span></div>
+
+<section id="explorar" class="explorar" hidden aria-label="Exploración libre">
+  <div id="vistas" class="vistas" role="group" aria-label="Forma de ver el telescopio"></div>
+  <button id="bPiezas" aria-expanded="false" aria-controls="piezas">Lista de piezas</button>
+  <p id="pista" class="pista">Tocá una pieza para saber qué hace</p>
+</section>
+<article id="ficha" class="ficha" hidden aria-live="polite"></article>
+<aside id="piezas" class="lista" hidden aria-label="Lista de piezas"></aside>
+
+<nav id="menu" class="menu" aria-label="Experiencias"></nav>
+<aside id="avanzado" class="avanzado" hidden tabindex="-1" aria-label="Datos y parámetros"></aside>
+<noscript><p class="aviso">Esta experiencia necesita JavaScript.</p></noscript>
+
+<!-- Scripts clásicos, no módulos: así la página también funciona abriendo el archivo con doble clic -->
 <script src="js/fisica.js"></script>
+<script src="js/piezas.js"></script>
+<script src="js/textos.js"></script>
 <script src="js/modelo.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/recorridos.js"></script>
+<script src="js/avanzado.js"></script>
 <script src="js/app.js"></script>
 <script type="importmap">
 { "imports": {
@@ -47,16 +86,13 @@
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   window.__jwstListo = true;
-  window.iniciarLab(THREE, {
-    OrbitControls,
-    exportador: async t => t === 'glb'
-      ? (await import('three/addons/exporters/GLTFExporter.js')).GLTFExporter
-      : (await import('three/addons/exporters/STLExporter.js')).STLExporter
-  });
+  window.iniciarWebb(THREE, OrbitControls, async t => t === 'glb'
+    ? (await import('three/addons/exporters/GLTFExporter.js')).GLTFExporter
+    : (await import('three/addons/exporters/STLExporter.js')).STLExporter);
 </script>
 <script>
   setTimeout(function () {
-    if (!window.__jwstListo) document.getElementById('aviso').textContent = 'No se pudo cargar la biblioteca 3D. Revisá la conexión a internet y volvé a intentar.';
+    if (!window.__jwstListo) document.getElementById('aviso').textContent = 'No se pudo cargar el modelo 3D. Revisá la conexión a internet y volvé a intentar.';
   }, 15000);
 </script>
 </body>
